@@ -1,9 +1,11 @@
 
+/** Shows the short branded intro overlay while the homepage first opens. */
 "use client";
 
 import { useEffect, useState } from "react";
 import styles from "./PortfolioLoader.module.css";
 
+/** Runs the loader and removes it after its exit transition completes. */
 export default function PortfolioLoader() {
   const [phase, setPhase] = useState<
     "show" | "exit" | "done"
@@ -34,16 +36,16 @@ export default function PortfolioLoader() {
       role="status"
       aria-label="Opening portfolio"
     >
-      <h1 className={styles.name}>
+      <p className={styles.name}>
         AKASH <span>!</span>
-      </h1>
+      </p>
 
       <div className={styles.progress}>
         <div className={styles.progressBar} />
       </div>
 
       <p className={styles.subtitle}>
-        CREATIVE DEVELOPER
+        AI &amp; SOFTWARE DEVELOPMENT
       </p>
     </div>
   );

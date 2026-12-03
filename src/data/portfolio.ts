@@ -1,8 +1,9 @@
+/** Shared identity, biography, and search metadata for the portfolio site. */
 export const portfolio = {
   name: "Akash Suresh Dhanwate",
   shortName: "Akash",
   displayName: "AKASH\nDHANWATE",
-  role: "B.Tech AI & Data Science",
+  role: "B.Tech AI & Data Science Student",
   year: "3rd Year",
   cgpa: "8.5",
   location: "India",
@@ -39,9 +40,9 @@ export const portfolio = {
     "Build a strong professional brand",
     "Target top technology companies"
   ],
-  seoTitle: "Akash Dhanwate — AI & Data Science Engineer",
+  seoTitle: "Akash Dhanwate — AI & Data Science Student",
   seoDescription:
-    "Portfolio of Akash Dhanwate — Artificial Intelligence & Data Science student, developer, builder, and technology enthusiast."
+    "Akash Dhanwate is an Artificial Intelligence and Data Science student building software, exploring AI, and turning ideas into useful products."
 };
 
 export const navItems = [

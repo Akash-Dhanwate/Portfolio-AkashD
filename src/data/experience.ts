@@ -1,3 +1,4 @@
+/** Draft timeline entries describing the portfolio owner's learning journey. */
 export const journey = [
   {
     year: "2024",

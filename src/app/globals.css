@@ -1,3 +1,4 @@
+/* Global tokens and base styles shared by every portfolio route. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -7,13 +8,17 @@
     --background: #121212;
     --foreground: #ffffff;
   }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  /* Smooth scrolling for anchor links if any */
-  scroll-behavior: smooth;
+  margin: 0;
   font-family: var(--font-outfit), sans-serif;
 }
 
@@ -21,7 +26,7 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-syne), sans-serif;
 }
 
-/* Custom scrollbar to match aesthetic */
+/* Keeps the scrollbar visually consistent with the dark portfolio theme. */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -39,7 +44,77 @@ h1, h2, h3, h4, h5, h6 {
 .text-c{
   color : red;
 }
-.text-r{
-  color : yellow;
-  opacity :0.5;
+
+.tech-marquee {
+  height: 10rem;
+  overflow: hidden;
+  border-block: 1px solid rgb(255 255 255 / 0.1);
+  background: #121212;
+}
+
+.tech-marquee__track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: tech-marquee-scroll 26s linear infinite;
+  will-change: transform;
+}
+
+.tech-marquee__group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: max-content;
+  min-width: 100vw;
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+
+.tech-marquee__item {
+  display: grid;
+  width: 8.75rem;
+  height: 8.75rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 0.55rem;
+  background: rgb(255 255 255 / 0.035);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.tech-marquee__icon {
+  width: 7.8rem;
+  height: 7.8rem;
+}
+
+.tech-marquee:hover .tech-marquee__track {
+  animation-play-state: paused;
+}
+
+.tech-marquee__item:hover {
+  z-index: 1;
+  transform: scale(1.02);
+  border-color: rgb(255 255 255 / 0.32);
+  background: rgb(255 255 255 / 0.09);
+}
+
+@keyframes tech-marquee-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tech-marquee__track {
+    animation: none;
+    will-change: auto;
+  }
 }

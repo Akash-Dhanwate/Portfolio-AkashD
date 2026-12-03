@@ -1,9 +1,11 @@
+/**
+ * Draws a local image sequence into a canvas as the opening section scrolls.
+ */
 "use client";
 
 import {
   useEffect,
   useRef,
-  useState,
   useCallback,
 } from "react";
 
@@ -16,16 +18,14 @@ import {
 
 const FRAME_COUNT = 105;
 
+/** Maps a zero-based animation frame to its local WebP asset. */
 const getImagePath = (index: number) =>
   `/sequence/frame_${index
     .toString()
     .padStart(3, "0")}_delay-0.067s.webp`;
 
-export default function ScrollyCanvas({
-  children,
-}: {
-  children?: React.ReactNode;
-}) {
+/** Renders the scroll-controlled image sequence and its animated frame. */
+export default function ScrollyCanvas() {
   const containerRef =
     useRef<HTMLDivElement>(null);
 
@@ -38,11 +38,11 @@ export default function ScrollyCanvas({
   const imagesRef =
     useRef<HTMLImageElement[]>([]);
 
-  const currentFrameRef =
+  const requestedFrameRef =
     useRef(0);
 
-  const [isLoaded, setIsLoaded] =
-    useState(false);
+  const currentFrameRef =
+    useRef(0);
 
   const { scrollYProgress } =
     useScroll({
@@ -76,6 +76,7 @@ export default function ScrollyCanvas({
   // DRAW FRAME
   // ============================================================
 
+  /** Draws a loaded frame with a sharp mobile foreground and fitted desktop image. */
   const renderFrame = useCallback(
     (index: number) => {
       const canvas =
@@ -120,24 +121,21 @@ export default function ScrollyCanvas({
       // ========================================================
 
       const dpr = isMobile
-        ? Math.min(
-            window.devicePixelRatio || 1,
-            1.5
-          )
+        ? 1
         : Math.min(
             window.devicePixelRatio || 1,
-            2
+            1.5
           );
 
-      if (
-        canvas.width !== width * dpr ||
-        canvas.height !== height * dpr
-      ) {
-        canvas.width =
-          width * dpr;
+      const pixelWidth = Math.round(width * dpr);
+      const pixelHeight = Math.round(height * dpr);
 
-        canvas.height =
-          height * dpr;
+      if (
+        canvas.width !== pixelWidth ||
+        canvas.height !== pixelHeight
+      ) {
+        canvas.width = pixelWidth;
+        canvas.height = pixelHeight;
 
         ctx.setTransform(
           dpr,
@@ -148,6 +146,9 @@ export default function ScrollyCanvas({
           0
         );
       }
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = isMobile ? "medium" : "high";
 
       // ========================================================
       // IMAGE RATIO
@@ -329,7 +330,7 @@ export default function ScrollyCanvas({
         ctx.save();
 
         ctx.filter =
-          "blur(24px)";
+          "blur(14px)";
 
         ctx.globalAlpha = 0.45;
 
@@ -398,59 +399,43 @@ export default function ScrollyCanvas({
     []
   );
 
-  // ============================================================
-  // LOAD ALL IMAGES
-  // ============================================================
+  /** Starts a frame request once and draws it if it is still the desired frame. */
+  const requestFrame = useCallback((index: number) => {
+    const image = imagesRef.current[index];
 
-  useEffect(() => {
-    let cancelled = false;
-
-    const images: HTMLImageElement[] =
-      [];
-
-    let loaded = 0;
-
-    for (
-      let i = 0;
-      i < FRAME_COUNT;
-      i++
-    ) {
-      const img =
-        new Image();
-
-      img.decoding = "async";
-
-      img.src =
-        getImagePath(i);
-
-      img.onload = () => {
-        loaded++;
-
-        if (
-          loaded === FRAME_COUNT &&
-          !cancelled
-        ) {
-          setIsLoaded(true);
-        }
-      };
-
-      img.onerror = () => {
-        console.error(
-          `Failed to load frame ${i}:`,
-          getImagePath(i)
-        );
-      };
-
-      images.push(img);
+    if (!image || image.hasAttribute("src")) {
+      return;
     }
 
-    imagesRef.current =
-      images;
+    image.decoding = "async";
+    image.fetchPriority = index === 0 ? "high" : "low";
+    image.onload = () => {
+      if (requestedFrameRef.current === index) {
+        renderFrame(index);
+      }
+    };
+    image.onerror = () => {
+      console.error(`Failed to load frame ${index}:`, getImagePath(index));
+    };
+    image.src = getImagePath(index);
+  }, [renderFrame]);
+
+  // Load only the opening frames at first. Scrolling requests the frames around
+  // the playhead, so visitors who leave early do not download the full sequence.
+  useEffect(() => {
+    imagesRef.current = Array.from({ length: FRAME_COUNT }, () => new Image());
+    requestFrame(0);
+    requestFrame(1);
+    requestFrame(2);
+    requestFrame(3);
 
     return () => {
-      cancelled = true;
+      imagesRef.current.forEach((image) => {
+        image.onload = null;
+        image.onerror = null;
+      });
     };
-  }, []);
+  }, [requestFrame]);
 
   // ============================================================
   // INITIALIZE CANVAS
@@ -464,8 +449,7 @@ export default function ScrollyCanvas({
       return;
     }
 
-    const ctx =
-      canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { desynchronized: true });
 
     if (!ctx) {
       return;
@@ -473,6 +457,7 @@ export default function ScrollyCanvas({
 
     ctxRef.current = ctx;
 
+    /** Repaints the current frame when the canvas viewport changes size. */
     const resize = () => {
       renderFrame(
         currentFrameRef.current
@@ -494,33 +479,11 @@ export default function ScrollyCanvas({
     };
   }, [renderFrame]);
 
-  // ============================================================
-  // DRAW FIRST FRAME
-  // ============================================================
-
-  useEffect(() => {
-    if (!isLoaded) {
-      return;
-    }
-
-    renderFrame(0);
-  }, [
-    isLoaded,
-    renderFrame,
-  ]);
-
-  // ============================================================
-  // SCROLL → FRAME
-  // ============================================================
-
+  /** Requests nearby image frames and draws the frame selected by scroll position. */
   useMotionValueEvent(
     scrollYProgress,
     "change",
     (latest) => {
-      if (!isLoaded) {
-        return;
-      }
-
       const progress =
         Math.max(
           0,
@@ -533,14 +496,38 @@ export default function ScrollyCanvas({
             (FRAME_COUNT - 1)
         );
 
-      if (
-        frame ===
-        currentFrameRef.current
-      ) {
-        return;
+      requestedFrameRef.current = frame;
+
+      for (let offset = -2; offset <= 6; offset += 1) {
+        requestFrame(frame + offset);
       }
 
-      renderFrame(frame);
+      if (frame === currentFrameRef.current) return;
+
+      for (let distance = 0; distance <= 6; distance += 1) {
+        const previousFrame = frame - distance;
+        const previousImage = imagesRef.current[previousFrame];
+
+        if (
+          previousImage?.complete &&
+          previousImage.naturalWidth > 0
+        ) {
+          if (previousFrame !== currentFrameRef.current) {
+            renderFrame(previousFrame);
+          }
+          return;
+        }
+
+        const nextFrame = frame + distance;
+        const nextImage = imagesRef.current[nextFrame];
+
+        if (nextImage?.complete && nextImage.naturalWidth > 0) {
+          if (nextFrame !== currentFrameRef.current) {
+            renderFrame(nextFrame);
+          }
+          return;
+        }
+      }
     }
   );
 
@@ -594,6 +581,8 @@ export default function ScrollyCanvas({
 
           <canvas
             ref={canvasRef}
+            role="img"
+            aria-label="Animated portfolio artwork that changes as you scroll"
             className="
               absolute
               inset-0
@@ -623,12 +612,6 @@ export default function ScrollyCanvas({
           />
 
         </motion.div>
-
-        {/* ==================================================
-            OVERLAY
-            ================================================== */}
-
-        {children}
 
       </div>
     </div>

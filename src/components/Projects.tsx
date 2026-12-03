@@ -1,9 +1,21 @@
+/** The selected projects grid and the small data set used to populate it. */
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
 
-const PROJECTS = [
+type ProjectCardData = {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  year: string;
+  status: "Building" | "Live" | "Completed";
+  technologies: string[];
+  image?: string;
+};
+
+const PROJECTS: ProjectCardData[] = [
   {
     id: "01",
     title: "AI Analysis Platform",
@@ -13,12 +25,7 @@ const PROJECTS = [
     year: "2026",
     status: "Building",
     technologies: ["Next.js", "TypeScript", "Python", "AI"],
-
-    video: "",
     image: "/images/image.png",
-
-    github: "#",
-    live: "#",
   },
 
   {
@@ -30,12 +37,7 @@ const PROJECTS = [
     year: "2026",
     status: "Building",
     technologies: ["Next.js", "Python", "AI", "Scraping"],
-
-    video: "",
     image: "/images/image.png",
-
-    github: "#",
-    live: "#",
   },
 
   {
@@ -47,12 +49,7 @@ const PROJECTS = [
     year: "2026",
     status: "Live",
     technologies: ["Next.js", "TypeScript", "Framer Motion"],
-
-    video: "",
     image: "/images/image.png",
-
-    github: "#",
-    live: "#",
   },
 
   {
@@ -64,18 +61,15 @@ const PROJECTS = [
     year: "2025",
     status: "Completed",
     technologies: ["Java", "OOP", "Data Structures"],
-
-    video: "",
     image: "/images/image.png",
-
-    github: "#",
-    live: "#",
   },
 ];
 
+/** Renders the responsive selected-work section and its project cards. */
 export default function Projects() {
   return (
     <section
+      aria-labelledby="work-heading"
       className="
         relative
         min-h-screen
@@ -137,6 +131,7 @@ export default function Projects() {
           </p>
 
           <h2
+            id="work-heading"
             className="
               text-[3.2rem]
               sm:text-6xl
@@ -229,40 +224,12 @@ export default function Projects() {
               "
             >
 
-              {/* =========================================
-                  BACKGROUND VIDEO
-              ========================================= */}
-
-              {project.video ? (
-                <video
-                  className="
-                    absolute
-                    inset-0
-                    w-full
-                    h-full
-                    object-cover
-                    opacity-60
-                    transition-transform
-                    duration-700
-                    ease-out
-                    group-hover:scale-105
-                  "
-                  src={project.video}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                />
-              ) : project.image ? (
-
-                /* =========================================
-                    BACKGROUND IMAGE
-                ========================================= */
-
-                <img
+              {project.image ? (
+                <Image
+                  fill
                   src={project.image}
-                  alt={`${project.title} preview`}
+                  alt=""
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   className="
                     absolute
                     inset-0
@@ -561,96 +528,6 @@ export default function Projects() {
                   >
                     {project.year}
                   </span>
-
-
-                  {/* =====================================
-                      BUTTONS
-                  ===================================== */}
-
-                  <div
-                    className="
-                      flex
-                      items-center
-                      gap-1.5
-                      sm:gap-2
-                    "
-                  >
-
-                    {/* GITHUB */}
-
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${project.title} GitHub`}
-                      className="
-                        flex
-                        h-9
-                        w-9
-                        sm:h-10
-                        sm:w-10
-                        items-center
-                        justify-center
-                        rounded-full
-                        border
-                        border-white/20
-                        bg-black/20
-                        backdrop-blur-sm
-                        text-white/60
-                        transition-all
-                        duration-300
-                        hover:border-white/50
-                        hover:bg-white/10
-                        hover:text-white
-                        hover:scale-105
-                      "
-                    >
-
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="16"
-                        height="16"
-                        fill="currentColor"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.01c-3.2.7-3.87-1.54-3.87-1.54-.53-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.67 1.25 3.32.96.1-.74.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.47.11-3.06 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.77.11 3.06.73.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.08.78 2.18v3.24c0 .31.21.68.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z" />
-                      </svg>
-
-                    </a>
-
-
-                    {/* LIVE PROJECT */}
-
-                    <a
-                      href={project.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Open ${project.title}`}
-                      className="
-                        flex
-                        h-9
-                        w-9
-                        sm:h-10
-                        sm:w-10
-                        items-center
-                        justify-center
-                        rounded-full
-                        bg-white
-                        text-black
-                        transition-all
-                        duration-300
-                        hover:scale-105
-                        group-hover:rotate-45
-                      "
-                    >
-                      <ArrowUpRight
-                        size={16}
-                        strokeWidth={2}
-                      />
-                    </a>
-
-                  </div>
-
                 </div>
 
               </div>

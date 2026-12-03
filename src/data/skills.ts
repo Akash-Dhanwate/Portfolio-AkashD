@@ -1,3 +1,4 @@
+/** Groups the owner's skills for portfolio sections that consume skill data. */
 export const skillGroups = [
   {
     title: "Languages",

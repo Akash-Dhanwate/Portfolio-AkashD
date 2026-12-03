@@ -1,3 +1,4 @@
+/** Contact and social profiles intended for portfolio contact views. */
 export const socialLinks = [
   { label: "Email", value: "akash@example.com", href: "mailto:akash@example.com" },
   { label: "GitHub", value: "github.com/yourusername", href: "https://github.com/yourusername" },

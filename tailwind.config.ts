@@ -1,3 +1,4 @@
+/** Tailwind scans the app and component source and defines shared theme colors. */
 import type { Config } from "tailwindcss";
 
 const config: Config = {

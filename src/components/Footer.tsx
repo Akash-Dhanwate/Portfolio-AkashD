@@ -1,8 +1,12 @@
+/**
+ * The contact footer with social profile links and a responsive closing note.
+ */
 "use client";
 
 import { motion, type Variants } from "framer-motion";
 import Link from "next/link";
 
+/** Draws the GitHub mark used by the corresponding footer link. */
 const GithubIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -21,6 +25,7 @@ const GithubIcon = (props: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+/** Draws the LinkedIn mark used by the corresponding footer link. */
 const LinkedinIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -40,6 +45,7 @@ const LinkedinIcon = (props: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+/** Draws the Instagram mark used by the corresponding footer link. */
 const InstagramIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -59,6 +65,7 @@ const InstagramIcon = (props: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+/** Draws the X mark used by the corresponding footer link. */
 const XIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -122,6 +129,7 @@ const socialItem: Variants = {
   },
 };
 
+/** Renders the contact call to action, social links, and copyright line. */
 export default function Footer() {
   const socials = [
     {
@@ -140,7 +148,7 @@ export default function Footer() {
       label: "X",
     },
     {
-    icon: InstagramIcon,
+      icon: InstagramIcon,
       href: "https://www.instagram.com/akash_dhanwate1",
       label: "Instagram",
     },
@@ -149,6 +157,7 @@ export default function Footer() {
   return (
     <section
       id="contact"
+      aria-labelledby="contact-heading"
       className="
         relative
         z-20
@@ -183,6 +192,7 @@ export default function Footer() {
           className="mb-14 w-full sm:mb-20 md:mb-24"
         >
           <motion.h2
+            id="contact-heading"
             variants={item}
             className="
               mb-6
@@ -239,7 +249,7 @@ export default function Footer() {
             flex
             items-center
             justify-center
-            gap-4
+            gap-3
             sm:mb-24
             sm:gap-6
           "
@@ -272,8 +282,8 @@ export default function Footer() {
                     group
                     relative
                     flex
-                    h-14
-                    w-14
+                    h-12
+                    w-12
                     items-center
                     justify-center
                     overflow-hidden
@@ -388,7 +398,7 @@ export default function Footer() {
           </p>
 
           <p>
-            Crafted by AKASH DHNAWATE
+            Crafted by Akash Dhanwate
           </p>
         </div>
       </div>

@@ -1,3 +1,6 @@
+/**
+ * The fixed top navigation links to the main sections of the one-page site.
+ */
 "use client";
 
 import { motion } from "framer-motion";
@@ -5,9 +8,11 @@ import Link from "next/link";
 
 const NAV_ITEMS = ["Home", "Work", "About", "Contact"];
 
+/** Renders the compact, centered navigation for home, work, about, and contact. */
 export default function Navigation() {
   return (
     <motion.nav
+      aria-label="Main navigation"
       initial={{ y: -100, opacity: 0, x: "-50%" }}
       animate={{ y: 0, opacity: 1, x: "-50%" }}
       transition={{

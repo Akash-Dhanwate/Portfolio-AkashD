@@ -1,14 +1,18 @@
+/** The short scroll-animated tagline between the hero and biography sections. */
 "use client";
 
 import { useRef } from "react";
 import {
   motion,
+  useReducedMotion,
   useScroll,
   useTransform,
 } from "framer-motion";
 
+/** Reveals the three-line portfolio tagline as its section enters view. */
 export default function BigTextReveal() {
   const sectionRef = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -76,13 +80,10 @@ export default function BigTextReveal() {
         px-4
         sm:px-6
         md:px-12
-        overflow-hidden
       "
     >
       <div
         className="
-          sticky
-          top-0
           flex
           min-h-[55vh]
           sm:min-h-[65vh]
@@ -90,7 +91,6 @@ export default function BigTextReveal() {
           w-full
           items-center
           justify-center
-          overflow-hidden
         "
       >
         <div
@@ -109,8 +109,8 @@ export default function BigTextReveal() {
 
           <motion.h2
             style={{
-              y: y1,
-              opacity: opacity1,
+              y: reduceMotion ? 0 : y1,
+              opacity: reduceMotion ? 1 : opacity1,
             }}
             className="
               whitespace-nowrap
@@ -131,8 +131,8 @@ export default function BigTextReveal() {
 
           <motion.h2
             style={{
-              y: y2,
-              opacity: opacity2,
+              y: reduceMotion ? 0 : y2,
+              opacity: reduceMotion ? 1 : opacity2,
             }}
             className="
               whitespace-nowrap
@@ -154,8 +154,8 @@ export default function BigTextReveal() {
 
           <motion.h2
             style={{
-              y: y3,
-              opacity: opacity3,
+              y: reduceMotion ? 0 : y3,
+              opacity: reduceMotion ? 1 : opacity3,
             }}
             className="
               whitespace-nowrap

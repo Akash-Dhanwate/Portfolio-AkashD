@@ -1,3 +1,4 @@
+/** Project descriptions and visual categories for the portfolio project catalog. */
 export type Project = {
   number: string;
   slug: string;
