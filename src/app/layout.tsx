@@ -260,6 +260,7 @@ export default function RootLayout({
       "https://github.com",
       "https://linkedin.com",
       "https://instagram.com",
+      "https://wikidata.org"
     ],
   };
 
