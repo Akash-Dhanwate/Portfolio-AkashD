@@ -4,8 +4,6 @@
 //  */
 // import type { Metadata, Viewport } from "next";
 // import { Syne, Outfit } from "next/font/google";
-// // Next.js processes this global stylesheet; TypeScript may not resolve CSS imports.
-// // @ts-expect-error CSS side-effect imports are handled by the Next.js bundler.
 // import "./globals.css";
 // import SmoothScroll from "@/components/SmoothScroll";
 // import { portfolio } from "@/data/portfolio";
@@ -145,8 +143,6 @@
  */
 import type { Metadata, Viewport } from "next";
 import { Syne, Outfit } from "next/font/google";
-// Next.js processes this global stylesheet; TypeScript may not resolve CSS imports.
-// @ts-expect-error CSS side-effect imports are handled by the Next.js bundler.
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import { portfolio } from "@/data/portfolio";
