@@ -214,7 +214,7 @@ export default function Footer() {
               md:text-[9rem]
             "
           >
-            Let's Talk
+            Let&apos;s Talk
           </motion.h2>
 
           <motion.p
@@ -231,7 +231,7 @@ export default function Footer() {
             "
           >
             Ready to bring your next interactive experience to life?
-            Reach out and let's build something extraordinary.
+            Reach out and let&apos;s build something extraordinary.
           </motion.p>
         </motion.div>
 
