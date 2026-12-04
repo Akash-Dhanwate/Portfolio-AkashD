@@ -43,9 +43,16 @@ export const metadata: Metadata = {
   category: "technology",
   formatDetection: { email: false, address: false, telephone: false },
   icons: {
-    icon: "/icon.svg",
-    shortcut: "/icon.svg",
-    apple: "/icon.svg",
+    icon: [
+      { url: "/icon.svg?v=2", type: "image/svg+xml", sizes: "any" },
+    ],
+    shortcut: "/icon.svg?v=2",
+    apple: "/icon.svg?v=2",
+    other: {
+      rel: "icon",
+      type: "image/svg+xml",
+      url: "/icon.svg?v=2",
+    },
   },
   openGraph: {
     type: "website",
