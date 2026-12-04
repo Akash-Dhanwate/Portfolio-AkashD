@@ -1,69 +1,9 @@
-/** The selected projects grid and the small data set used to populate it. */
+/** The selected projects grid using centralized project data. */
 "use client";
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-
-type ProjectCardData = {
-  id: string;
-  title: string;
-  category: string;
-  description: string;
-  year: string;
-  status: "Building" | "Live" | "Completed";
-  technologies: string[];
-  image?: string;
-};
-
-const PROJECTS: ProjectCardData[] = [
-  {
-    id: "01",
-    title: "AI Analysis Platform",
-    category: "AI / FULL-STACK",
-    description:
-      "An AI-powered platform that analyzes PDFs, Excel files, and other datasets and turns raw information into useful insights.",
-    year: "2026",
-    status: "Building",
-    technologies: ["Next.js", "TypeScript", "Python", "AI"],
-    image: "/images/image.png",
-  },
-
-  {
-    id: "02",
-    title: "Website Cloner",
-    category: "AI / WEB AUTOMATION",
-    description:
-      "A system that analyzes websites, extracts their structure and content, and generates a functional clone.",
-    year: "2026",
-    status: "Building",
-    technologies: ["Next.js", "Python", "AI", "Scraping"],
-    image: "/images/image.png",
-  },
-
-  {
-    id: "03",
-    title: "Portfolio",
-    category: "CREATIVE DEVELOPMENT",
-    description:
-      "A cinematic developer portfolio focused on smooth interactions, typography, and modern web experiences.",
-    year: "2026",
-    status: "Live",
-    technologies: ["Next.js", "TypeScript", "Framer Motion"],
-    image: "/images/image.png",
-  },
-
-  {
-    id: "04",
-    title: "Student Management",
-    category: "SOFTWARE DEVELOPMENT",
-    description:
-      "A Java-based student management system demonstrating object-oriented programming and data management.",
-    year: "2025",
-    status: "Completed",
-    technologies: ["Java", "OOP", "Data Structures"],
-    image: "/images/image.png",
-  },
-];
+import { projects } from "@/data/projects";
 
 /** Renders the responsive selected-work section and its project cards. */
 export default function Projects() {
@@ -181,7 +121,7 @@ export default function Projects() {
           "
         >
 
-          {PROJECTS.map((project, index) => (
+          {projects.map((project, index) => (
             <motion.article
               key={project.id}
 
@@ -228,7 +168,7 @@ export default function Projects() {
                 <Image
                   fill
                   src={project.image}
-                  alt=""
+                  alt={`${project.title} project preview`}
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="
                     absolute
@@ -242,6 +182,8 @@ export default function Projects() {
                     ease-out
                     group-hover:scale-105
                   "
+                  placeholder="blur"
+                  blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg=="
                 />
 
               ) : null}
@@ -341,7 +283,7 @@ export default function Projects() {
                       text-white/50
                     "
                   >
-                    {project.id}
+                    {project.number}
                   </span>
 
 
@@ -597,7 +539,7 @@ export default function Projects() {
               text-white/20
             "
           >
-            {PROJECTS.length.toString().padStart(2, "0")} PROJECTS
+            {projects.length.toString().padStart(2, "0")} PROJECTS
           </span>
 
         </div>

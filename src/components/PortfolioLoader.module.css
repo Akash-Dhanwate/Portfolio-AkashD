@@ -1,12 +1,11 @@
-
 /* Styling and keyframes for the full-screen first-load intro overlay. */
 .loader {
   position: fixed;
   inset: 0;
   z-index: 9999;
 
-  background: #09090b;
-  color: #ffffff;
+  background: var(--background);
+  color: var(--foreground);
 
   display: flex;
   flex-direction: column;
@@ -19,21 +18,21 @@
 
 .name {
   font-size: clamp(32px, 6vw, 64px);
-  font-weight: 750;
-  letter-spacing: -2px;
+  font-weight: 800;
+  letter-spacing: -0.06em;
   animation: slideUp 0.7s ease both;
-  font-family:Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+  font-family: var(--font-syne), sans-serif;
 }
 
 .name span {
-  color: #21b8a5;
+  color: var(--accent);
 }
 
 .progress {
   width: 250px;
   height: 3px;
-  background: #27272a;
-  margin-top: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  margin-top: 1.5rem;
   overflow: hidden;
   border-radius: 8px;
 }
@@ -41,16 +40,17 @@
 .progressBar {
   width: 0%;
   height: 100%;
-  background: #5805bc;
-
+  background: var(--accent);
   animation: progress 1.5s ease forwards;
 }
 
 .subtitle {
-  font-size: 11px;
-  letter-spacing: 3px;
-  color: #a1a1aa;
-  margin-top: 16px;
+  font-size: clamp(10px, 1.5vw, 12px);
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 1rem;
+  text-transform: uppercase;
+  font-family: var(--font-outfit), sans-serif;
 }
 
 .exit {

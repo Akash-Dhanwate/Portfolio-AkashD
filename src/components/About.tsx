@@ -48,7 +48,7 @@ export default function About() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.35 }}
             transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className={`${headingClass} text-c`}
+            className={`${headingClass} text-accent`}
           >
             STUDENT.
           </motion.h2>

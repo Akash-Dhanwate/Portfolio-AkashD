@@ -142,7 +142,7 @@ export default function BigTextReveal() {
               leading-[0.85]
               font-black
               tracking-[-0.06em]
-              text-c
+              text-accent
             "
           >
             THE
