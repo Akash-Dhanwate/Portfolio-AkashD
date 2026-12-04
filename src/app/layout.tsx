@@ -42,6 +42,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   category: "technology",
   formatDetection: { email: false, address: false, telephone: false },
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
   openGraph: {
     type: "website",
     title: portfolio.seoTitle,
