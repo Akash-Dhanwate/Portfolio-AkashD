@@ -1,4 +1,8 @@
 /** A logo-only, continuously looping strip of the technologies used by Akash. */
+"use client";
+
+import { useRef, useState } from "react";
+import { useInView } from "framer-motion";
 
 const skills = [
   {
@@ -158,9 +162,25 @@ const skills = [
 
 /** Renders brand-colored skill marks in a seamless, hover-paused marquee. */
 export default function TechSkillMarquee() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const visible = useInView(sectionRef);
+  const [paused, setPaused] = useState(false);
+
   return (
-    <section className="tech-marquee" aria-label="Technology skills">
-      <div className="tech-marquee__track">
+    <section ref={sectionRef} className="tech-marquee" aria-label="Technology skills">
+      <button
+        type="button"
+        aria-controls="tech-skills-track"
+        onClick={() => setPaused(!paused)}
+        className="tech-marquee__control absolute bottom-2 right-3 z-10 rounded-md border border-white/20 bg-[#181818] px-3 py-2 text-xs text-white"
+      >
+        {paused ? "Resume skills animation" : "Pause skills animation"}
+      </button>
+      <div
+        id="tech-skills-track"
+        className="tech-marquee__track"
+        data-playing={visible && !paused ? "" : undefined}
+      >
         {[0, 1].map((copy) => (
           <div
             className="tech-marquee__group"

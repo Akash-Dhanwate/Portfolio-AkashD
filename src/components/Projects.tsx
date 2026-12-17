@@ -2,11 +2,13 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { projects } from "@/data/projects";
 
 /** Renders the responsive selected-work section and its project cards. */
 export default function Projects() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <section
       aria-labelledby="work-heading"
@@ -31,7 +33,7 @@ export default function Projects() {
         ========================================= */}
 
         <motion.div
-          initial={{
+          initial={reduceMotion ? false : {
             opacity: 0,
             y: 25,
           }}
@@ -125,7 +127,7 @@ export default function Projects() {
             <motion.article
               key={project.id}
 
-              initial={{
+              initial={reduceMotion ? false : {
                 opacity: 0,
                 y: 30,
               }}
@@ -146,7 +148,7 @@ export default function Projects() {
                 ease: [0.16, 1, 0.3, 1],
               }}
 
-              whileHover={{
+              whileHover={reduceMotion ? undefined : {
                 y: -6,
               }}
 
@@ -168,8 +170,8 @@ export default function Projects() {
                 <Image
                   fill
                   src={project.image}
-                  alt={`${project.title} project preview`}
-                  sizes="(max-width: 768px) 100vw, 50vw"
+                  alt=""
+                  sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 767px) calc(100vw - 3rem), (max-width: 1375px) calc(50vw - 3.625rem), 630px"
                   className="
                     absolute
                     inset-0
@@ -180,7 +182,7 @@ export default function Projects() {
                     transition-transform
                     duration-700
                     ease-out
-                    group-hover:scale-105
+                    motion-safe:group-hover:scale-105
                   "
                   placeholder="blur"
                   blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg=="
@@ -232,14 +234,13 @@ export default function Projects() {
                   top-16
                   sm:top-20
                   rounded-lg
-                  bg-black/20
-                  backdrop-blur-md
+                  bg-black/45
                   border
                   border-white/[0.08]
                   shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]
                   transition-all
                   duration-500
-                  group-hover:bg-black/25
+                  group-hover:bg-black/50
                 "
               />
 
@@ -374,7 +375,7 @@ export default function Projects() {
                       transition-transform
                       duration-500
                       ease-[cubic-bezier(0.16,1,0.3,1)]
-                      group-hover:translate-x-1
+                      motion-safe:group-hover:translate-x-1
                     "
                   >
                     {project.title}
@@ -423,7 +424,6 @@ export default function Projects() {
                           border
                           border-white/20
                           bg-black/20
-                          backdrop-blur-sm
                           px-2
                           sm:px-2.5
                           py-1

@@ -3,7 +3,7 @@
  */
 "use client";
 
-import { motion, type Variants } from "framer-motion";
+import { motion, type Variants, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 
 /** Draws the GitHub mark used by the corresponding footer link. */
@@ -131,6 +131,7 @@ const socialItem: Variants = {
 
 /** Renders the contact call to action, social links, and copyright line. */
 export default function Footer() {
+  const reduceMotion = useReducedMotion();
   const socials = [
     {
       icon: GithubIcon,
@@ -183,7 +184,7 @@ export default function Footer() {
 
         <motion.div
           variants={container}
-          initial="hidden"
+          initial={reduceMotion ? false : "hidden"}
           whileInView="show"
           viewport={{
             once: true,
@@ -241,7 +242,7 @@ export default function Footer() {
 
         <motion.div
           variants={container}
-          initial="hidden"
+          initial={reduceMotion ? false : "hidden"}
           whileInView="show"
           viewport={{ once: true }}
           className="
@@ -266,11 +267,11 @@ export default function Footer() {
                 aria-label={social.label}
               >
                 <motion.div
-                  whileHover={{
+                  whileHover={reduceMotion ? undefined : {
                     y: -8,
                     scale: 1.08,
                   }}
-                  whileTap={{
+                  whileTap={reduceMotion ? undefined : {
                     scale: 0.92,
                   }}
                   transition={{
@@ -291,7 +292,6 @@ export default function Footer() {
                     border
                     border-white/10
                     bg-white/[0.04]
-                    backdrop-blur-md
                     sm:h-16
                     sm:w-16
                   "
@@ -308,7 +308,7 @@ export default function Footer() {
                       scale: 0,
                       opacity: 0,
                     }}
-                    whileHover={{
+                    whileHover={reduceMotion ? undefined : {
                       scale: 1,
                       opacity: 1,
                     }}
@@ -327,7 +327,7 @@ export default function Footer() {
                       border-white/0
                       group-hover:border-white/30
                     "
-                    whileHover={{
+                    whileHover={reduceMotion ? undefined : {
                       rotate: 180,
                     }}
                     transition={{
@@ -339,7 +339,7 @@ export default function Footer() {
                   {/* Icon */}
                   <motion.div
                     className="relative z-10"
-                    whileHover={{
+                    whileHover={reduceMotion ? undefined : {
                       rotate: [0, -8, 8, 0],
                     }}
                     transition={{

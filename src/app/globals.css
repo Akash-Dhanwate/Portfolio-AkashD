@@ -15,7 +15,6 @@
     --glass-border: rgba(255, 255, 255, 0.08);
   }
 
-  /* Lenis handles smooth scrolling; disable native to avoid conflicts */
   html {
     scroll-padding-top: 5rem;
   }
@@ -73,9 +72,38 @@
   color: var(--accent-muted);
 }
 
+.scroll-hero {
+  position: relative;
+  height: 500vh;
+  height: 500svh;
+}
+
+.scroll-hero__viewport {
+  height: 100vh;
+  height: 100svh;
+}
+
+.scroll-hero__canvas:not([data-ready]) {
+  visibility: hidden;
+}
+
+.scroll-hero[data-static] {
+  height: auto;
+}
+
+.scroll-hero[data-static] .scroll-hero__artwork {
+  transform: none !important;
+  border-radius: 0 !important;
+}
+
+.scroll-hero[data-static] .scroll-hero__border {
+  display: none;
+}
+
 /* Tech marquee styles */
 .tech-marquee {
-  height: 10rem;
+  position: relative;
+  min-height: 10rem;
   overflow: hidden;
   border-block: 1px solid var(--border-subtle);
   background: var(--background);
@@ -84,9 +112,12 @@
 .tech-marquee__track {
   display: flex;
   width: max-content;
-  height: 100%;
   animation: tech-marquee-scroll 26s linear infinite;
-  will-change: transform;
+  animation-play-state: paused;
+}
+
+.tech-marquee__track[data-playing] {
+  animation-play-state: running;
 }
 
 .tech-marquee__group {
@@ -97,7 +128,7 @@
   gap: 1rem;
   width: max-content;
   min-width: 100vw;
-  padding-inline: clamp(1rem, 3vw, 2.5rem);
+  padding: 0.55rem clamp(1rem, 3vw, 2.5rem);
 }
 
 .tech-marquee__item {
@@ -120,7 +151,7 @@
   height: 7.8rem;
 }
 
-.tech-marquee:hover .tech-marquee__track {
+.tech-marquee__track:hover {
   animation-play-state: paused;
 }
 
@@ -142,9 +173,43 @@
     scroll-behavior: auto;
   }
 
+  .scroll-hero {
+    height: auto;
+  }
+
+  .scroll-hero__artwork {
+    transform: none !important;
+    border-radius: 0 !important;
+  }
+
+  .scroll-hero__canvas,
+  .scroll-hero__border,
+  .tech-marquee__control,
+  .tech-marquee__group[aria-hidden="true"] {
+    display: none;
+  }
+
   .tech-marquee__track {
+    width: 100%;
     animation: none;
-    will-change: auto;
+  }
+
+  .tech-marquee__group {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .tech-marquee__item {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .tech-marquee__icon {
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
   /* Disable hover transforms for reduced motion */

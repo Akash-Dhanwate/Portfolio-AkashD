@@ -1,352 +1,45 @@
-# Portfolio Site Code Review
+# Portfolio performance and code review
 
-**Project:** Akash Dhanwate Portfolio  
-**Date:** 2026-12-03  
-**Review Type:** Comprehensive Bug & Improvement Analysis
+The hero could display old artwork even when the next frame had already arrived. The previous code painted only on scroll updates, so a visitor who stopped scrolling while an image was downloading could keep seeing the old frame. An artificial two-second intro, overlapping image work, and expensive canvas rendering compounded the problem. Later sections have no comparable scroll-driven image workload, which explains why scrolling can feel much lighter after the hero.
 
----
+## Findings and fixes
 
-## 📋 Executive Summary
+| Priority | Finding | Impact and change |
+| --- | --- | --- |
+| High | [Hero frame delivery](src/components/scrollSequence.ts) | The old cache tracked finished images only. Each scroll update could create more `Image` objects for the same pending URLs, even when the selected frame had stayed the same. The browser could coalesce requests, while the application still kept duplicate callbacks and image objects. A single queue now limits in-flight work to three images and warms a small window in the scroll direction. |
+| High | [Frozen frames and fast jumps](src/components/scrollSequence.ts) | The old load callbacks populated the cache without painting. Late responses could also evict useful frames. The new code schedules a paint on image decode, uses the newest scroll position, and keeps the last visible frame until a ready frame moves it closer to the target. Large jumps abandon obsolete pending images. |
+| High | [First view](src/components/ScrollyCanvas.tsx) | The previous timer covered the page for about two seconds regardless of readiness. A failed first-frame request also replaced the hero with a long error section. The first frame now ships in the HTML as a prioritized image. If canvas initialization fails, the page shows that image in a one-screen hero. |
+| High | [Canvas rendering cost](src/components/scrollSequence.ts) | Desktop redraws used the full device pixel ratio and high-quality resampling. At 1440 × 900 with a 2× pixel ratio, that was 5.18 million backing pixels. The new cap is 1.5 million pixels, about 71% fewer in that example. Mobile caps the pixel ratio at 1 and draws the artwork once per frame. The old mobile path drew a blurred background plus a second image. |
+| High | [Scrolling and offscreen work](src/app/layout.tsx) | Lenis intercepted wheel input and smoothed it through JavaScript. Native scrolling now powers the same scroll position, and the hero releases cached references and its backing surface when it leaves the viewport. The fixed navigation uses a translucent fill so it avoids re-blurring the moving canvas underneath it. |
+| Medium | [Reduced motion](src/app/globals.css) | The old static mode still reserved five screens of sticky hero space. It now uses one screen with the poster and skips sequence downloads. Project and contact reveals respect the motion preference. |
+| Medium | [Skills marquee](src/components/TechSkillMarquee.tsx) | The track animated even offscreen and exposed only a hover pause. It now runs in view, has a keyboard- and touch-operable pause control, and wraps all skills into a static grid in reduced-motion mode. |
+| Medium | [Project cards](src/components/Projects.tsx) | Backdrop blur was applied to every card and many individual tags. Darker fills keep the layered look with cheaper rendering. Responsive image sizes now reflect the card widths more closely, and the shared background is marked decorative. |
+| Medium | [Fonts](src/app/layout.tsx) | Syne requested four separate weights. The variable font now supplies the range while retaining the existing font family. The production build still fetches Syne and Outfit from Google Fonts. |
 
-The portfolio is a Next.js 14 single-page application with cinematic scroll animations, a frame-based video sequence, and modern styling. While visually impressive, there are **critical bugs, performance issues, accessibility gaps, and maintainability concerns** that need addressing before production deployment.
+## Measured asset cost
 
----
+- The sequence contains **105 WebP files at 1280 × 720**, totaling **5,790,430 bytes (5.52 MiB)**. A visitor who steps through the entire animation on a cold connection can still use roughly that much image data. Rapid jumps can skip frames.
+- Frame zero is **58,294 bytes (57 KiB)**. At the top of the hero with motion enabled, the seven warm-up frames bring the normal initial sequence window to **400,118 bytes (391 KiB)** before HTTP headers. The first frame can render while the rest load. Reduced-motion mode requests only frame zero.
+- A 1280 × 720 frame is about **3.52 MiB** as uncompressed RGBA. The application keeps at most ten nearby decoded frames plus one displayed frame outside that window. Browsers also manage their own image caches, so process memory can differ from this estimate.
 
-## 🔴 CRITICAL BUGS (Must Fix)
+## Remaining issues
 
-### 1. **Duplicate/Commented Code in `layout.tsx`**
-**File:** `src/app/layout.tsx` (lines 1-104)
-- **Issue:** Lines 1-104 contain a **complete duplicate of the layout component commented out**. This is dead code that bloats the file and causes confusion.
-- **Impact:** Maintenance burden, potential build confusion, git noise.
-- **Fix:** Remove lines 1-104 entirely.
+1. **Animation bandwidth.** The full sequence is still the largest asset cost. If the mobile trace shows that downloads are what hold back the animation, test a smaller mobile sequence or a lower-resolution rendition. Compare image detail and reverse-scroll response against the current sequence. A video is an option if it seeks smoothly on the target devices in both directions.
+2. **Shared project artwork and missing destinations.** Every entry in [the project data](src/data/projects.ts) uses the same decorative PNG. Identical optimized URLs can be shared by the browser, so this is mainly a clarity issue. The project catalog has an optional `href` field, but none of the current entries supply a destination and the cards have no link. Real screenshots and verified project URLs need to come from the portfolio owner.
+3. **Text and small screens.** Several labels in [Projects](src/components/Projects.tsx) and [Footer](src/components/Footer.tsx) still use very low-opacity white or small fonts. Cards have fixed heights and truncate project categories. Test text contrast, 320 px layouts, and 200% zoom before relying on this layout for longer project descriptions.
+4. **Core content depends on client-side reveals.** [The tagline](src/components/BigTextReveal.tsx) and parts of the biography, projects, and contact section start transparent. If JavaScript fails before hydration, that content can stay hidden. Render essential headings and links visibly in server HTML, then apply the entrance animations after JavaScript initializes.
+5. **Unused data and inconsistent paths.** [Portfolio data](src/data/portfolio.ts) includes unused route-style navigation and a placeholder email. The working [navigation](src/components/Navigation.tsx) uses homepage anchors, while the [footer](src/components/Footer.tsx) defines its own social URLs. Keep one source for published contact and navigation data before adding routes or an email action.
+6. **Production configuration.** [Next.js config](next.config.mjs) allows remote images from any HTTPS hostname, and the current page uses local images. Remove the wildcard or restrict it to hosts the portfolio uses. The default site URL in [the layout](src/app/layout.tsx), [robots](src/app/robots.ts), and [sitemap](src/app/sitemap.ts) points to the apex host, which currently redirects to `www`. Set the deployed `NEXT_PUBLIC_SITE_URL` to the final host and confirm that canonical and sitemap URLs match it. The sitemap's generated modification date changes on builds even when the content stays the same.
+7. **Documentation drift.** The [README](README.md) names a different font and points to `app/page.tsx` instead of `src/app/page.tsx`. Document the actual production build and the Google Fonts requirement.
 
-### 2. **Broken Social Links in `Footer.tsx` and `social.ts`**
-**File:** `src/components/Footer.tsx` (lines 134-155) & `src/data/social.ts` (lines 2-7)
-- **Issue:** Footer uses correct URLs (`github.com/akash-dhanwate`, `linkedin.com/in/4kashdhanwate`, etc.) but `social.ts` has placeholder URLs (`yourusername`).
-- **Impact:** Inconsistent data; if `social.ts` is used elsewhere, links break.
-- **Fix:** Align `social.ts` with actual URLs from Footer.
+## Local verification
 
-### 3. **Missing `next.config.mjs` Image Configuration**
-**File:** `next.config.mjs`
-- **Issue:** No `images` configuration for remote images or optimization settings. Projects use `/images/image.png` which works locally but fails if images move to CDN.
-- **Impact:** No image optimization, no remote domains configured, potential CORS issues in production.
-- **Fix:** Add `images: { remotePatterns, formats, deviceSizes }` config.
+- The production build, TypeScript check, and lint passed.
+- In Brave at 1440 × 900 and 2× pixel density, with 4× CPU throttling and a 250 ms delay on each sequence frame after the poster, the exact requested frame appeared after scrolling stopped. A reverse jump settled on the correct frame. Chromium requested frames 0–7 at startup and ran at most three warm-up requests concurrently. The canvas used 1,499,432 backing pixels.
+- At 390 × 844 with 3× pixel density, reduced-motion mode used one screen and requested only the poster. With motion enabled, the canvas used a 390-pixel backing width and continued rendering when the requested frame was blocked. Home, Work, and Contact navigation and the marquee pause control were also exercised in the desktop test.
 
-### 4. **TypeScript Error in `TechSkillMarquee.tsx` - SVG Content Type**
-**File:** `src/components/TechSkillMarquee.tsx` (lines 7-15, 19-24, etc.)
-- **Issue:** The `icon` property uses JSX fragments `<>...</>` and raw SVG elements as React nodes, but TypeScript infers `React.ReactNode`. This works but isn't typed correctly.
-- **Impact:** Type safety gaps, potential runtime errors if SVG structure changes.
-- **Fix:** Type `icon` as `React.ReactNode` explicitly or create proper icon components.
+## Verify on the hosted site
 
-### 5. **Hardcoded Duplicate Project Images**
-**File:** `src/components/Projects.tsx` (lines 28, 40, 52, 64)
-- **Issue:** All 4 projects use the **exact same image** (`/images/image.png`).
-- **Impact:** Misleading UX, poor project differentiation, wasted bandwidth (641KB × 4 loads).
-- **Fix:** Use unique project images or add placeholder logic.
+Load the deployed portfolio with browser cache disabled. In the first second, begin scrolling, stop mid-hero, and wait for the artwork to catch up without another gesture. Then scroll rapidly forward and backward, click Work, and return Home. In the Network panel, check that sequence requests stay near the current scroll position and stop below the hero. Repeat with reduced motion enabled and confirm that frame zero is the only sequence request.
 
-### 6. **Missing Error Boundary for Canvas Animation**
-**File:** `src/components/ScrollyCanvas.tsx`
-- **Issue:** No error boundary wraps the canvas. If WebGL/Canvas fails (mobile Safari, old browsers), the entire hero section breaks silently.
-- **Impact:** White screen / broken hero on unsupported devices.
-- **Fix:** Add React Error Boundary or fallback UI.
-
----
-
-## 🟠 HIGH PRIORITY ISSUES
-
-### 7. **Massive Frame Sequence Payload (6.7 MB+)**
-**Location:** `public/sequence/` (105 frames × ~50-70 KB each)
-- **Issue:** 105 WebP frames = **~6.7 MB** loaded progressively. Initial 4 frames load immediately; rest load on scroll.
-- **Impact:** Slow initial load on mobile/3G, high bandwidth cost, poor Core Web Vitals (LCP).
-- **Fix Options:**
-  - Convert to actual video (MP4/WebM) + `<video>` tag (90% size reduction)
-  - Use `<canvas>` with video texture instead of image sequence
-  - Implement IntersectionObserver to load only when near viewport
-  - Add `loading="lazy"` equivalent for canvas frames
-
-### 8. **No `prefers-reduced-motion` Support in `ScrollyCanvas.tsx`**
-**File:** `src/components/ScrollyCanvas.tsx`
-- **Issue:** The scroll-driven animation ignores `prefers-reduced-motion`. Users with vestibular disorders get forced animation.
-- **Impact:** Accessibility violation (WCAG 2.3.3), potential motion sickness.
-- **Fix:** Detect `prefers-reduced-motion` and show static frame or disable scroll animation.
-
-### 9. **Memory Leak Risk in `ScrollyCanvas.tsx`**
-**File:** `src/components/ScrollyCanvas.tsx` (lines 423-438, 483-532)
-- **Issue:** 
-  - `imagesRef.current` holds 105 `Image()` objects indefinitely
-  - `requestFrame` creates new `onload`/`onerror` handlers without cleanup on rapid scroll
-  - No `AbortController` or cancellation for in-flight image loads
-- **Impact:** Memory grows with scroll; potential crashes on long sessions.
-- **Fix:** 
-  - Limit cached frames (LRU cache of ~10 frames)
-  - Use `AbortController` for fetch-based loading
-  - Clean up listeners in `useEffect` return
-
-### 10. **Inconsistent Data Between `projects.ts` and `Projects.tsx`**
-**Files:** `src/data/projects.ts` vs `src/components/Projects.tsx`
-- **Issue:** Two separate project datasets exist:
-  - `data/projects.ts`: 5 projects (GitHubMetrics, ResolveX, AI Carousel Extractor, Smart Water Quality Monitor, ML Prediction System)
-  - `components/Projects.tsx`: 4 different projects (AI Analysis Platform, Website Cloner, Portfolio, Student Management)
-- **Impact:** Confusion, maintenance nightmare, inconsistent portfolio.
-- **Fix:** Consolidate to single source of truth. Use `data/projects.ts` as canonical.
-
-### 11. **Duplicate Structured Data (JSON-LD)**
-**Files:** `src/app/layout.tsx` (lines 230-270) & `src/app/page.tsx` (lines 17-49)
-- **Issue:** `Person` schema.org data duplicated in layout AND page. Search engines may penalize or get confused.
-- **Impact:** SEO dilution, invalid structured data.
-- **Fix:** Keep only in `layout.tsx` (site-wide) OR `page.tsx` (page-specific), not both.
-
-### 12. **`text-c` Class Used Without Definition in Some Files**
-**File:** `src/components/BigTextReveal.tsx` (line 145) & `src/components/About.tsx` (line 51)
-- **Issue:** `text-c` class applied but defined only in `globals.css` (line 44-46) as `color: red`. This is a **magic utility class** with unclear purpose.
-- **Impact:** Confusing, non-semantic, hard to maintain.
-- **Fix:** Replace with semantic class (e.g., `text-accent`) or Tailwind `text-red-500`.
-
----
-
-## 🟡 MEDIUM PRIORITY ISSUES
-
-### 13. **Package Name Mismatch**
-**File:** `package.json` (line 2)
-- **Issue:** `"name": "ezgif-split"` — clearly a leftover from a different project.
-- **Impact:** Confusing in npm, package registries, error logs.
-- **Fix:** Change to `"portfolio-akashd"` or similar.
-
-### 14. **No Viewport Meta in Layout (Duplicate)**
-**File:** `src/app/layout.tsx` (lines 217-222)
-- **Issue:** `viewport` export exists but Next.js 14+ App Router handles this via metadata. The `viewport` export is correct but `themeColor: "#121212"` should match CSS variable.
-- **Note:** Actually correct for App Router, but verify `themeColor` matches `--background`.
-
-### 15. **Hardcoded Colors Instead of CSS Variables**
-**Files:** Multiple components (`ScrollyCanvas.tsx`, `BigTextReveal.tsx`, `About.tsx`, `Projects.tsx`, `Footer.tsx`, `loader.tsx`, `PortfolioLoader.module.css`)
-- **Issue:** Colors like `#121212`, `#161616`, `#0a0a0a`, `#09090b`, `white`, `black` hardcoded instead of using `--background`, `--foreground` CSS variables.
-- **Impact:** Theming impossible, dark/light mode difficult, inconsistency.
-- **Fix:** Use CSS variables or Tailwind config colors consistently.
-
-### 16. **Loader Uses Different Background Color**
-**Files:** `src/components/loader.tsx` + `PortfolioLoader.module.css` vs `layout.tsx`
-- **Issue:** Loader uses `#09090b` (line 8 in CSS) while site uses `#121212` (`--background`).
-- **Impact:** Visible flash/color mismatch during load.
-- **Fix:** Use same CSS variable.
-
-### 17. **Navigation Items Don't Match Page Sections**
-**File:** `src/components/Navigation.tsx` (line 9)
-- **Items:** `["Home", "Work", "About", "Contact"]`
-- **Page Sections (page.tsx):** `home`, `about`, `work`, `contact` (Footer)
-- **Issue:** "Home" links to `#home` (ScrollyCanvas) but no `#home` ID exists on a section — it's on a `div` inside the canvas wrapper. Smooth scroll may not work correctly.
-- **Fix:** Ensure IDs match exactly: `<section id="home">`, `<section id="about">`, etc.
-
-### 18. **Missing `alt` Text on Project Images**
-**File:** `src/components/Projects.tsx` (line 231)
-- **Issue:** `alt=""` on all project images — empty alt for content images is an accessibility violation.
-- **Fix:** Use `alt={`${project.title} project preview`}` or descriptive text.
-
-### 19. **No SEO Meta for Individual Projects**
-**File:** `src/components/Projects.tsx`
-- **Issue:** Projects have rich data but no structured data (JSON-LD) for `SoftwareApplication` or `CreativeWork`.
-- **Impact:** Missed SEO opportunity for project discovery.
-- **Fix:** Add JSON-LD per project or in a `ProjectSchema` component.
-
-### 20. **Framer Motion `whileInView` Without `viewport` Margin Tuning**
-**Files:** `Projects.tsx` (line 200), `About.tsx`, `Footer.tsx`
-- **Issue:** `margin: "-80px"` (Projects) and `margin: "-100px"` (Footer) are magic numbers. May trigger too early/late on different screen sizes.
-- **Fix:** Use relative margins or `rootMargin` based on element height.
-
----
-
-## 🟢 LOW PRIORITY / IMPROVEMENTS
-
-### 21. **Unused Data Exports**
-**File:** `src/data/portfolio.ts`
-- **Unused:** `navItems`, `stats`, `marqueeItems`, `philosophy`, `hackathon`, `openSource`
-- **Impact:** Dead code, bundle size (minimal), confusion.
-- **Fix:** Remove or use them.
-
-### 22. **Inconsistent TypeScript Types**
-**File:** `src/components/Projects.tsx` (line 13) vs `src/data/projects.ts` (line 2)
-- **Issue:** Two different `Project` type definitions with different fields.
-- **Fix:** Share single type from `data/projects.ts`.
-
-### 23. **Magic Numbers in Animations**
-**Files:** `ScrollyCanvas.tsx` (lines 57-73, 116, 130, 311), `BigTextReveal.tsx` (lines 26-68)
-- **Issue:** Hardcoded animation keyframes (`[0, 0.65, 0.82, 1]`, `1.15` bgScale, etc.) with no comments explaining intent.
-- **Fix:** Extract to named constants with comments.
-
-### 24. **No Loading State for Project Images**
-**File:** `src/components/Projects.tsx` (lines 227-247)
-- **Issue:** `next/image` with `fill` shows nothing until loaded. No blur placeholder, skeleton, or loading indicator.
-- **Fix:** Add `placeholder="blur"` + `blurDataURL` or skeleton UI.
-
-### 25. **Tech Marquee Accessibility Issues**
-**File:** `src/components/TechSkillMarquee.tsx` (lines 162-190)
-- **Issues:**
-  - `aria-hidden={copy === 1}` hides second copy but screen readers may still announce first
-  - No `prefers-reduced-motion` pause (CSS handles but not JS)
-  - `role="img"` on each item but no `aria-label` uniqueness for duplicates
-- **Fix:** Improve ARIA, respect reduced motion in JS too.
-
-### 26. **Footer Social Icons: Inconsistent SVG Structure**
-**File:** `src/components/Footer.tsx` (lines 10-85)
-- **Issue:** Each icon component has different SVG structure (some use `<g>`, some `<path>`, mixed fill/stroke). Hard to maintain/animate consistently.
-- **Fix:** Normalize to consistent 24×24 viewBox, stroke-based icons.
-
-### 27. **Lenis Smooth Scroll May Conflict with Framer Motion Scroll**
-**File:** `src/components/SmoothScroll.tsx` + `ScrollyCanvas.tsx`
-- **Issue:** Lenis controls scroll globally; Framer Motion's `useScroll` reads scroll position. Usually works but can cause jitter on mobile or with `scroll-behavior: smooth` in CSS (line 13 in globals.css).
-- **Fix:** Remove `scroll-behavior: smooth` from CSS (line 13) since Lenis handles it.
-
-### 28. **No Unit/Integration Tests**
-**Project-wide**
-- **Issue:** Zero test files. No Vitest, Jest, Playwright, or Cypress config.
-- **Impact:** No regression safety, risky refactoring.
-- **Fix:** Add Vitest + React Testing Library + Playwright for e2e.
-
-### 29. **ESLint Config Minimal**
-**File:** `package.json` (line 23)
-- **Issue:** Only `eslint-config-next`. No TypeScript strictness rules, no accessibility plugin, no import sorting.
-- **Fix:** Add `eslint-plugin-jsx-a11y`, `@typescript-eslint`, `eslint-plugin-import`.
-
-### 30. **No CI/CD Pipeline**
-**Project-wide**
-- **Issue:** No GitHub Actions, GitLab CI, or similar for lint, typecheck, build, test.
-- **Fix:** Add basic CI workflow.
-
----
-
-## 🎨 DESIGN & UX IMPROVEMENTS
-
-### 31. **Inconsistent Visual Hierarchy**
-- **About section:** Uses massive `clamp(2rem, 9.5vw, 7rem)` headings
-- **Projects section:** Uses `text-8xl` headings  
-- **Footer:** Uses `text-9rem` headings
-- **Issue:** No consistent type scale. Each section invents its own sizing.
-- **Fix:** Define type scale in Tailwind config (`fontSize` theme) and reuse.
-
-### 32. **Red Color (`text-c`) Used Arbitrarily**
-- **Locations:** `BigTextReveal.tsx` ("THE"), `About.tsx` ("STUDENT.", "INTO REAL SOFTWARE.")
-- **Issue:** Red accent appears randomly without design system justification.
-- **Fix:** Define accent color in Tailwind config, use semantically.
-
-### 33. **Project Cards: Too Much Visual Noise**
-**File:** `src/components/Projects.tsx`
-- **Issues:** 
-  - Background image + dark overlay + gradient overlay + glass card + border + hover line
-  - 6+ layers of visual effects on one card
-- **Impact:** Cognitive load, reduced readability, performance cost.
-- **Fix:** Simplify to 2-3 layers max.
-
-### 34. **No Focus Visible Styles for Keyboard Navigation**
-**Files:** All interactive components
-- **Issue:** Custom buttons/links lack `:focus-visible` styles. Lenis + Framer Motion may interfere with focus management.
-- **Fix:** Add global `:focus-visible` styles in CSS.
-
-### 35. **Loader Animation Doesn't Match Brand**
-**File:** `PortfolioLoader.module.css`
-- **Issue:** Uses `Impact, Haettenschweiler, 'Arial Narrow Bold'` font (line 25) — completely different from Syne/Outfit. Purple progress bar (`#5805bc`) vs site's neutral theme.
-- **Fix:** Use brand fonts/colors.
-
----
-
-## 📦 PERFORMANCE OPTIMIZATIONS
-
-### 36. **Bundle Size Analysis Needed**
-- **Current deps:** `framer-motion` (heavy), `@studio-freight/react-lenis`, `next/font/google`
-- **Recommendation:** Run `next build && npx @next/bundle-analyzer` to identify chunk sizes.
-
-### 37. **Font Loading Strategy**
-**File:** `src/app/layout.tsx` (lines 152-163)
-- **Issue:** `display: "swap"` is good but no `preload` or `fallback` font specified. Syne has 4 weights (400, 600, 700, 800) — all download.
-- **Fix:** Use `variable` fonts, subset weights, add `preload` in `head`.
-
-### 38. **Canvas DPR Capped at 1.5 on Desktop**
-**File:** `src/components/ScrollyCanvas.tsx` (line 128)
-- **Issue:** `Math.min(window.devicePixelRatio || 1, 1.5)` caps at 1.5x. On 2x/3x displays (MacBook, phones), image quality suffers.
-- **Fix:** Remove cap or make configurable; use `devicePixelRatio` directly.
-
-### 39. **No Resource Hints for Critical Assets**
-**File:** `src/app/layout.tsx`
-- **Missing:** `<link rel="preload" as="image" href="/sequence/frame_000...">` for first frame, `preconnect` for font origins.
-
-### 40. **Image Sequence Not Compressed Optimally**
-**Location:** `public/sequence/`
-- **Issue:** WebP at ~50-70 KB/frame suggests quality ~75-80. Could use WebP lossless or AVIF for smaller size.
-- **Fix:** Re-encode with `cwebp -q 65` or use `sharp` pipeline.
-
----
-
-## 🔧 DEVELOPER EXPERIENCE IMPROVEMENTS
-
-### 41. **No TypeScript Path Aliases for Data**
-- **Current:** `@/data/portfolio`, `@/components/...`
-- **Issue:** Data imports use `@/data/` but components use `@/components/`. Consistent but could add `@/lib`, `@/hooks`, `@/types`.
-
-### 42. **Component Props Not Typed with JSDoc**
-- **Files:** All components
-- **Issue:** No `@param` / `@returns` JSDoc for complex components (e.g., `ScrollyCanvas`, `Projects`).
-- **Fix:** Add TypeDoc comments for public components.
-
-### 43. **No Storybook / Component Playground**
-- **Issue:** Hard to develop/test components in isolation (especially `ScrollyCanvas`, `TechSkillMarquee`).
-- **Fix:** Add Storybook.
-
-### 44. **Git Ignore Missing `.env*` Files**
-**File:** `.gitignore`
-- **Issue:** Should ignore `.env.local`, `.env.production.local`, etc.
-
----
-
-## 📝 PRIORITIZED ACTION PLAN
-
-| Priority | Task | Effort | Impact |
-|----------|------|--------|--------|
-| **P0** | Remove duplicate commented code in `layout.tsx` | 5 min | High (cleanup) |
-| **P0** | Fix social links consistency (`social.ts` vs `Footer.tsx`) | 10 min | High (broken links) |
-| **P0** | Add `next.config.mjs` image config | 10 min | High (production images) |
-| **P0** | Consolidate project data (remove duplicate in `Projects.tsx`) | 30 min | High (data integrity) |
-| **P0** | Remove duplicate JSON-LD structured data | 10 min | High (SEO) |
-| **P1** | Convert frame sequence to video (MP4) | 2-4 hrs | Critical (perf) |
-| **P1** | Add `prefers-reduced-motion` to `ScrollyCanvas` | 30 min | High (a11y) |
-| **P1** | Fix memory leak in `ScrollyCanvas` image loading | 1-2 hrs | High (stability) |
-| **P1** | Add error boundary for canvas | 30 min | High (resilience) |
-| **P2** | Use CSS variables for all colors | 1-2 hrs | Medium (maintainability) |
-| **P2** | Fix Navigation section IDs | 15 min | Medium (scroll UX) |
-| **P2** | Add alt text to project images | 10 min | Medium (a11y) |
-| **P2** | Add project JSON-LD structured data | 30 min | Medium (SEO) |
-| **P3** | Add unit/e2e tests | 4-8 hrs | Medium (quality) |
-| **P3** | Enhance ESLint config | 30 min | Low (code quality) |
-| **P3** | Add CI/CD pipeline | 1-2 hrs | Low (workflow) |
-| **P4** | Design system: type scale, color tokens | 2-4 hrs | Medium (design consistency) |
-| **P4** | Simplify project card visual layers | 1-2 hrs | Medium (UX/perf) |
-| **P4** | Add focus-visible styles | 30 min | Medium (a11y) |
-
----
-
-## 📊 METRICS TO TRACK AFTER FIXES
-
-| Metric | Target |
-|--------|--------|
-| LCP (Largest Contentful Paint) | < 2.5s |
-| CLS (Cumulative Layout Shift) | < 0.1 |
-| TBT (Total Blocking Time) | < 200ms |
-| Bundle Size (JS) | < 200 KB gzipped |
-| Lighthouse Accessibility | 100 |
-| Lighthouse Best Practices | 100 |
-| Lighthouse SEO | 100 |
-
----
-
-## 📁 FILES THAT NEED IMMEDIATE ATTENTION
-
-1. `src/app/layout.tsx` — Remove dead code (lines 1-104)
-2. `src/data/social.ts` — Fix placeholder URLs
-3. `next.config.mjs` — Add image config
-4. `src/components/Projects.tsx` — Use canonical project data
-5. `src/app/page.tsx` — Remove duplicate JSON-LD
-6. `src/components/ScrollyCanvas.tsx` — Video conversion, reduced motion, memory fixes
-7. `src/components/Navigation.tsx` — Fix section IDs
-8. `globals.css` — Remove `scroll-behavior: smooth`, add focus styles
-9. `package.json` — Fix package name
-
----
-
-*Generated by Code Review Analysis — 2026-12-03*
+Record the same interaction in Safari and Chrome on the Mac, and in Chrome on a lower-end Android phone. Also record a cold run under CPU and network throttling. Compare first paint, the number of long main-thread tasks, and frame timing while scrolling the hero. The asset sizes and canvas limits in this report describe the code. Device measurements are needed to quantify the improvement in perceived smoothness.

@@ -1,29 +1,19 @@
 /**
  * The fixed top navigation links to the main sections of the one-page site.
  */
-"use client";
-
-import { motion } from "framer-motion";
-import Link from "next/link";
-
 const NAV_ITEMS = ["Home", "Work", "About", "Contact"];
 
 /** Renders the compact, centered navigation for home, work, about, and contact. */
 export default function Navigation() {
   return (
-    <motion.nav
+    <nav
       aria-label="Main navigation"
-      initial={{ y: -100, opacity: 0, x: "-50%" }}
-      animate={{ y: 0, opacity: 1, x: "-50%" }}
-      transition={{
-        duration: 1,
-        ease: [0.16, 1, 0.3, 1],
-      }}
       className="
         fixed
         top-4
         sm:top-6
         left-1/2
+        -translate-x-1/2
         z-50
         max-w-[calc(100vw-24px)]
       "
@@ -42,8 +32,7 @@ export default function Navigation() {
           py-2.5
           sm:py-3
           rounded-full
-          bg-white/5
-          backdrop-blur-md
+          bg-[#181818]/95
           border
           border-white/10
           shadow-2xl
@@ -51,7 +40,7 @@ export default function Navigation() {
         "
       >
         {NAV_ITEMS.map((item) => (
-          <Link
+          <a
             key={item}
             href={`#${item.toLowerCase()}`}
             className="
@@ -69,9 +58,9 @@ export default function Navigation() {
             "
           >
             {item}
-          </Link>
+          </a>
         ))}
       </div>
-    </motion.nav>
+    </nav>
   );
 }

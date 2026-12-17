@@ -5,16 +5,14 @@
 import type { Metadata, Viewport } from "next";
 import { Syne, Outfit } from "next/font/google";
 import "./globals.css";
-import SmoothScroll from "@/components/SmoothScroll";
 import { portfolio } from "@/data/portfolio";
-import PortfolioLoader from "@/components/loader";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://codewithsky.site").replace(/\/$/, "");
 
 const syne = Syne({
   subsets: ["latin"],
   variable: "--font-syne",
-  weight: ["400", "600", "700", "800"],
+  weight: "variable",
   display: "swap",
 });
 
@@ -95,7 +93,7 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-/** Wraps each route with the shared theme, loading screen, and smooth scrolling. */
+/** Wraps each route with the shared theme and metadata. */
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -142,10 +140,10 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
         />
-        <PortfolioLoader />
-        <SmoothScroll>
-          {children}
-        </SmoothScroll>
+        <noscript>
+          <style>{".scroll-hero { height: auto !important }"}</style>
+        </noscript>
+        {children}
       </body>
     </html>
   );
