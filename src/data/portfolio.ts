@@ -9,7 +9,7 @@ export const portfolio = {
   location: "India",
   email: "akash@example.com",
   phone: "",
-  tagline: "Building at the intersection of AI & software.",
+  tagline: "I build developer tools and experiment with applied AI.",
   description:
     "I’m an Artificial Intelligence & Data Science student building software, exploring AI, and turning ideas into real products.",
   bio: [

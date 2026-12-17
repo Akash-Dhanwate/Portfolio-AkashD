@@ -5,7 +5,6 @@
 import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
 import Projects from "@/components/Projects";
-import PortfolioTagline from "@/components/PortfolioTagline";
 import About from "@/components/About";
 import Skills from "@/components/Skills";
 import Footer from "@/components/Footer";
@@ -34,10 +33,9 @@ export default function Home() {
       <Navigation />
       <main id="main-content" tabIndex={-1}>
         <Hero />
-        <PortfolioTagline />
+        <Projects />
         <About />
         <Skills />
-        <Projects />
       </main>
       <Footer />
     </>

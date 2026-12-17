@@ -83,8 +83,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#121212",
-  colorScheme: "dark",
+  themeColor: "#151515",
+  colorScheme: "light",
 };
 
 /** Wraps each route with the shared theme and metadata. */
@@ -126,7 +126,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <body
         className={`${syne.variable} font-sans antialiased`}
       >

@@ -1,5 +1,11 @@
 # Portfolio performance and code review
 
+## Brutalist redesign
+
+The homepage opens with a full-viewport yellow portrait section and puts selected work next. The colored project cards use native technology disclosures and CSS hover and focus effects. The purple skills section includes a looping CSS strip with a pause control and a static skills list for reduced-motion users. The build still reports 87.6 kB of first-load JavaScript.
+
+The [before-redesign reference](docs/PORTFOLIO_BEFORE_BRUTALISM.md) records the preceding version.
+
 ## Performance and accessibility refresh
 
 The [pre-refresh snapshot](docs/PORTFOLIO_BEFORE_REFRESH.md) describes the starting state and includes a restorable archive of the actual working tree. It captures the lightweight portrait hero added after commit `ad62056`.
