@@ -3,11 +3,11 @@
  * biography, selected work, and contact section.
  */
 import Navigation from "@/components/Navigation";
-import ScrollyCanvas from "@/components/ScrollyCanvas";
+import Hero from "@/components/Hero";
 import Projects from "@/components/Projects";
-import BigTextReveal from "@/components/BigTextReveal";
+import PortfolioTagline from "@/components/PortfolioTagline";
 import About from "@/components/About";
-import TechSkillMarquee from "@/components/TechSkillMarquee";
+import Skills from "@/components/Skills";
 import Footer from "@/components/Footer";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://codewithsky.site").replace(/\/$/, "");
@@ -23,29 +23,23 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen bg-[#121212] selection:bg-white selection:text-black">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c"),
         }}
       />
+      <a href="#main-content" className="portfolio-skip-link">Skip to content</a>
       <Navigation />
-      <h1 className="sr-only">
-        Akash Suresh Dhanwate — Artificial Intelligence and Data Science student
-      </h1>
-      <section id="home">
-        <ScrollyCanvas />
-      </section>
-      <BigTextReveal />
-      <section id="about">
+      <main id="main-content" tabIndex={-1}>
+        <Hero />
+        <PortfolioTagline />
         <About />
-      </section>
-      <TechSkillMarquee />
-      <section id="work">
+        <Skills />
         <Projects />
-      </section>
+      </main>
       <Footer />
-    </main>
+    </>
   );
 }

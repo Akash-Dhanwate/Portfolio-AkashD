@@ -10,7 +10,6 @@ export type Project = {
   status: "Building" | "Live" | "Completed";
   technologies: string[];
   visual: "metrics" | "agent" | "vision" | "water" | "prediction";
-  image?: string;
   href?: string;
 };
 
@@ -25,8 +24,7 @@ export const projects: Project[] = [
     year: "2026",
     status: "Building",
     technologies: ["Next.js", "React", "FastAPI", "Python", "GitHub API"],
-    visual: "metrics",
-    image: "/images/image.png"
+    visual: "metrics"
   },
   {
     id: "02",
@@ -38,8 +36,7 @@ export const projects: Project[] = [
     year: "2026",
     status: "Building",
     technologies: ["Python", "FastAPI", "AI", "Next.js", "Docker"],
-    visual: "agent",
-    image: "/images/image.png"
+    visual: "agent"
   },
   {
     id: "03",
@@ -51,8 +48,7 @@ export const projects: Project[] = [
     year: "2026",
     status: "Building",
     technologies: ["Python", "OCR", "Computer Vision", "LLMs"],
-    visual: "vision",
-    image: "/images/image.png"
+    visual: "vision"
   },
   {
     id: "04",
@@ -64,8 +60,7 @@ export const projects: Project[] = [
     year: "2025",
     status: "Completed",
     technologies: ["Python", "Machine Learning", "IoT", "Data Visualization"],
-    visual: "water",
-    image: "/images/image.png"
+    visual: "water"
   },
   {
     id: "05",
@@ -77,7 +72,6 @@ export const projects: Project[] = [
     year: "2025",
     status: "Completed",
     technologies: ["Python", "Pandas", "NumPy", "Scikit-learn", "Matplotlib"],
-    visual: "prediction",
-    image: "/images/image.png"
+    visual: "prediction"
   }
 ];

@@ -13,7 +13,7 @@ export const skillGroups = [
   {
     title: "Development",
     index: "03",
-    skills: ["React", "Next.js", "FastAPI", "Tailwind CSS", "REST APIs", "Git", "GitHub"]
+    skills: ["React", "Next.js", "Node.js", "FastAPI", "Tailwind CSS", "REST APIs", "Flutter", "Android"]
   },
   {
     title: "DevOps",

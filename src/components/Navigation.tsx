@@ -23,19 +23,13 @@ export default function Navigation() {
           flex
           items-center
           justify-center
-          gap-3
-          sm:gap-5
-          md:gap-6
-          px-4
-          sm:px-6
-          md:px-8
-          py-2.5
-          sm:py-3
+          gap-1
+          px-2
+          sm:px-3
           rounded-full
           bg-[#181818]/95
           border
           border-white/10
-          shadow-2xl
           whitespace-nowrap
         "
       >
@@ -44,17 +38,20 @@ export default function Navigation() {
             key={item}
             href={`#${item.toLowerCase()}`}
             className="
-              text-[10px]
-              sm:text-xs
+              inline-flex
+              min-h-11
+              items-center
+              rounded-full
+              px-2
+              sm:px-3
+              text-xs
               md:text-sm
               font-medium
               text-neutral-300
               hover:text-white
               transition-colors
               uppercase
-              tracking-[0.12em]
-              sm:tracking-[0.18em]
-              md:tracking-widest
+              tracking-wide
             "
           >
             {item}

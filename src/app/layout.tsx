@@ -3,7 +3,7 @@
  * metadata used by every route in the portfolio.
  */
 import type { Metadata, Viewport } from "next";
-import { Syne, Outfit } from "next/font/google";
+import { Syne } from "next/font/google";
 import "./globals.css";
 import { portfolio } from "@/data/portfolio";
 
@@ -13,12 +13,6 @@ const syne = Syne({
   subsets: ["latin"],
   variable: "--font-syne",
   weight: "variable",
-  display: "swap",
-});
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-outfit",
   display: "swap",
 });
 
@@ -134,15 +128,12 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${syne.variable} ${outfit.variable} font-sans antialiased bg-[#121212] text-white selection:bg-white selection:text-black`}
+        className={`${syne.variable} font-sans antialiased`}
       >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
         />
-        <noscript>
-          <style>{".scroll-hero { height: auto !important }"}</style>
-        </noscript>
         {children}
       </body>
     </html>
