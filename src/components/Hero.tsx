@@ -10,9 +10,19 @@ export default function Hero() {
       <div className="portfolio-shell portfolio-hero__layout">
         <p className="portfolio-kicker hero-role">{portfolio.role}</p>
         <h1 id="hero-heading" aria-label={portfolio.name} className="portfolio-hero__title">
-          {portfolio.displayName.split("\n").map((line) => (
+          {portfolio.displayName.split("\n").map((line, lineIndex) => (
             <span key={line} className="hero-title-line" aria-hidden="true">
-              <span>{line}</span>
+              <span>
+                {Array.from(line).map((letter, index) => (
+                  <span
+                    key={index}
+                    className="hero-title-letter"
+                    style={{ animationDelay: `${(index + lineIndex * 3) * 32}ms` }}
+                  >
+                    {letter}
+                  </span>
+                ))}
+              </span>
             </span>
           ))}
         </h1>

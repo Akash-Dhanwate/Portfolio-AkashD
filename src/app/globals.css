@@ -136,9 +136,12 @@
 .hero-title-line {
   display: block;
   overflow: hidden;
+  margin-block-start: -0.13em;
+  padding-block-start: 0.13em;
   padding-block-end: 0.08em;
 }
 .hero-title-line > span { display: block; }
+.hero-title-letter { display: inline-block; }
 
 .hero-summary {
   max-width: 31ch;
@@ -584,6 +587,12 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-motion-toggle:not(:checked) ~ .portfolio-hero__layout .portfolio-hero__title:hover .hero-title-letter {
+    animation-name: hero-name-ripple;
+    animation-duration: 480ms;
+    animation-timing-function: cubic-bezier(0.2, 0.65, 0.3, 1);
+  }
+
   .work-card:hover { transform: translate(-0.2rem, -0.2rem); }
   .work-card:hover .work-card__banner::after { animation: work-sweep 540ms ease-out; }
   .skills-ticker__window:hover .skills-ticker__track { animation-play-state: paused; }
@@ -596,6 +605,11 @@
 @keyframes hero-lettering {
   from { transform: translateY(64%); opacity: 0.35; }
   to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes hero-name-ripple {
+  40% { color: var(--lime); transform: translateY(-0.1em) rotate(-3deg); }
+  68% { color: var(--yellow); transform: translateY(0) rotate(2deg); }
 }
 
 @keyframes section-arrival {
