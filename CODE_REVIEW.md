@@ -2,7 +2,7 @@
 
 ## Centered hero and section navigation
 
-The current hero centers the name and calls to action over a forest-green background. Three original SVG emoji replace the portrait and can be paused from a keyboard or touch screen. Native anchor links scroll smoothly to the selected section, with a brief entrance effect on its content. Reduced-motion mode skips both effects. The previous portrait design is linked from the [rollback notes](docs/PORTFOLIO_BEFORE_BRUTALISM.md).
+The current hero centers the name and calls to action over a forest-green background. An original SVG character in the center reacts to hover, touch, and keyboard presses. The hero motion control pauses its idle movement. Native anchor links scroll smoothly to the selected section, with a brief entrance effect on its content. Reduced-motion mode skips both effects. The previous portrait design is linked from the [rollback notes](docs/PORTFOLIO_BEFORE_BRUTALISM.md).
 
 ## Brutalist redesign
 

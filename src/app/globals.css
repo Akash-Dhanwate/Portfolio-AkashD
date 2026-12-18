@@ -96,7 +96,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-block: calc(var(--nav-height) + 3.5rem) 6.5rem;
+  padding-block: calc(var(--nav-height) + 1.5rem) 4.75rem;
   color: var(--cream);
   background: var(--ink);
 }
@@ -126,8 +126,8 @@
 }
 
 .portfolio-hero__title {
-  font-size: clamp(2.5rem, 11vw, 11rem);
-  font-size: clamp(2.5rem, 17.75cqi, 11rem);
+  font-size: clamp(2.5rem, 11vw, 9rem);
+  font-size: clamp(2.5rem, min(17.75cqi, 15svh), 9rem);
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 0.83;
@@ -145,7 +145,7 @@
 
 .hero-summary {
   max-width: 31ch;
-  margin-top: 1rem;
+  margin-top: 0.7rem;
   font-size: clamp(1rem, 2vw, 1.4rem);
   font-weight: 600;
   line-height: 1.4;
@@ -156,7 +156,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.65rem;
-  margin-top: clamp(1.25rem, 3vw, 2.25rem);
+  margin-top: clamp(0.85rem, 2vw, 1.65rem);
 }
 
 .portfolio-button {
@@ -197,41 +197,44 @@
 
 .hero-actions .portfolio-button:first-child:hover { background: var(--yellow); }
 
-.hero-decoration {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  content-visibility: auto;
+.hero-character-wrap { margin-top: clamp(0.4rem, 1.4vh, 0.9rem); }
+
+.hero-character {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  min-height: 2.75rem;
+  padding: 0.12rem 0.5rem 0.25rem;
+  border-radius: 1rem;
+  color: var(--cream);
+  cursor: pointer;
 }
 
-.hero-emoji {
-  position: absolute;
+.hero-character__art {
   display: block;
-  width: clamp(3.75rem, 12vw, 10rem);
+  width: clamp(6.75rem, 22svh, 10.75rem);
   height: auto;
 }
 
-.hero-emoji--robot {
-  top: calc(var(--nav-height) + clamp(0.4rem, 5vh, 3.5rem));
-  left: clamp(0.5rem, 7vw, 7rem);
-  transform: rotate(-12deg);
+.hero-character__label {
+  font-size: 0.75rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-decoration-color: var(--lime);
+  text-underline-offset: 0.25em;
 }
 
-.hero-emoji--orbit {
-  top: calc(var(--nav-height) + clamp(0.6rem, 8vh, 5.5rem));
-  right: clamp(0.5rem, 10vw, 12rem);
+.hero-character__head { transform-origin: 110px 100px; }
+
+.hero-character__happy,
+.hero-character__sad,
+.hero-character:not([data-expression="idle"]) .hero-character__idle {
+  display: none;
 }
 
-.hero-emoji__orbit-path {
-  transform-origin: 60px 60px;
-  transform: rotate(-27deg);
-}
-
-.hero-emoji--terminal {
-  right: clamp(0.65rem, 8vw, 8rem);
-  bottom: clamp(3.25rem, 9vh, 6.75rem);
-  transform: rotate(10deg);
+.hero-character[data-expression="happy"] .hero-character__happy,
+.hero-character[data-expression="sad"] .hero-character__sad {
+  display: initial;
 }
 
 .hero-motion-label {
@@ -511,7 +514,7 @@
 
 @media (max-width: 36.99rem) {
   .portfolio-hero {
-    padding-block: calc(var(--nav-height) + 4rem) 6.25rem;
+    padding-block: calc(var(--nav-height) + 1rem) 4.5rem;
   }
 
   .hero-role {
@@ -560,12 +563,18 @@
     animation: section-arrival 560ms 100ms ease-out both;
   }
 
-  .hero-emoji--robot { animation: hero-robot-float 4.8s ease-in-out infinite alternate; }
-  .hero-emoji__orbit-path { animation: hero-orbit-spin 13s linear infinite; }
-  .hero-emoji--terminal { animation: hero-terminal-bob 3.9s ease-in-out infinite alternate; }
+  .hero-character__art { animation: hero-character-float 4.6s ease-in-out infinite alternate; }
+  .hero-character__head { transition: transform 220ms ease-out; }
+  .hero-character[data-expression="happy"] .hero-character__head { transform: translateY(-3px) rotate(-4deg); }
+  .hero-character[data-expression="sad"] .hero-character__head { transform: translateY(2px) rotate(5deg); }
 
-  .hero-motion-toggle:checked ~ .hero-decoration :is(.hero-emoji, .hero-emoji__orbit-path) {
+  .hero-motion-toggle:checked ~ .portfolio-hero__layout .hero-character__art {
     animation-play-state: paused;
+  }
+
+  .hero-motion-toggle:checked ~ .portfolio-hero__layout .hero-character__head {
+    transform: none;
+    transition: none;
   }
 
   .work-card { transition: transform 180ms ease-out; }
@@ -617,17 +626,8 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes hero-robot-float {
-  to { transform: translateY(0.65rem) rotate(-4deg); }
-}
-
-@keyframes hero-orbit-spin {
-  from { transform: rotate(-27deg); }
-  to { transform: rotate(333deg); }
-}
-
-@keyframes hero-terminal-bob {
-  to { transform: translateY(-0.65rem) rotate(3deg); }
+@keyframes hero-character-float {
+  to { transform: translateY(-0.24rem); }
 }
 
 @keyframes work-sweep {

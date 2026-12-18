@@ -1,11 +1,10 @@
-import HeroEmojis from "./HeroEmojis";
+import HeroCharacter from "./HeroCharacter";
 import { portfolio } from "@/data/portfolio";
 
 export default function Hero() {
   return (
     <section id="home" aria-labelledby="hero-heading" className="portfolio-hero">
       <input id="pause-hero" type="checkbox" className="hero-motion-toggle sr-only" />
-      <HeroEmojis />
 
       <div className="portfolio-shell portfolio-hero__layout">
         <p className="portfolio-kicker hero-role">{portfolio.role}</p>
@@ -26,6 +25,7 @@ export default function Hero() {
             </span>
           ))}
         </h1>
+        <HeroCharacter />
         <p className="hero-summary">{portfolio.tagline}</p>
         <div className="hero-actions">
           <a href="#work" className="portfolio-button">
