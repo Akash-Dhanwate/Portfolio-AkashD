@@ -1,5 +1,9 @@
 # Portfolio performance and code review
 
+## Centered hero and section navigation
+
+The current hero centers the name and calls to action over a forest-green background. Three original SVG emoji replace the portrait and can be paused from a keyboard or touch screen. Native anchor links scroll smoothly to the selected section, with a brief entrance effect on its content. Reduced-motion mode skips both effects. The previous portrait design is linked from the [rollback notes](docs/PORTFOLIO_BEFORE_BRUTALISM.md).
+
 ## Brutalist redesign
 
 The homepage opens with a full-viewport yellow portrait section and puts selected work next. The colored project cards use native technology disclosures and CSS hover and focus effects. The purple skills section includes a looping CSS strip with a pause control and a static skills list for reduced-motion users. The build still reports 87.6 kB of first-load JavaScript.

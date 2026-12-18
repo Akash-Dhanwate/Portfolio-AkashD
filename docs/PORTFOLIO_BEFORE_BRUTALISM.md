@@ -7,3 +7,7 @@ For a separate preview of the previous design, run `git worktree add --detach ..
 ## Before the forest-green variation
 
 Commit `97a72cd5c05a9f3b4a9880550893d298287f8613` has the yellow hero, Syne headings, blue About panel, purple Skills panel, and black footer. To preview that version without affecting the working tree, use `git worktree add --detach ../portfolio-brutalist 97a72cd5c05a9f3b4a9880550893d298287f8613`.
+
+## Before the centered hero
+
+The preceding forest-green design is at `6b498af`. It used an arched portrait frame with a one-time entrance and standard anchor jumps. Preview it separately with `git worktree add --detach ../portfolio-forest-portrait 6b498af`.
