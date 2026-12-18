@@ -2,23 +2,24 @@ import { portfolio } from "@/data/portfolio";
 import portrait from "@/app/hero-portrait.webp";
 
 export default function Hero() {
-  const [firstName, lastName] = portfolio.displayName.split("\n");
-
   return (
     <section id="home" aria-labelledby="hero-heading" className="portfolio-hero">
       <div className="portfolio-shell portfolio-hero__layout">
         <div className="portfolio-hero__content">
           <p className="portfolio-kicker hero-role">{portfolio.role}</p>
           <h1 id="hero-heading" aria-label={portfolio.name} className="portfolio-hero__title">
-            <span>{firstName}</span>
-            <span>{lastName}</span>
+            {portfolio.displayName.split("\n").map((line) => (
+              <span key={line} className="hero-title-line" aria-hidden="true">
+                <span>{line}</span>
+              </span>
+            ))}
           </h1>
           <p className="hero-summary">{portfolio.tagline}</p>
           <div className="hero-actions">
             <a href="#work" className="portfolio-button">
               View my work <span aria-hidden="true">↘</span>
             </a>
-            <a href="#contact" className="portfolio-button portfolio-button--paper">
+            <a href="#contact" className="portfolio-button portfolio-button--red">
               Get in touch <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -39,7 +40,7 @@ export default function Hero() {
           </div>
           <div className="portfolio-hero__caption">
             <span>Based in {portfolio.location}</span>
-            <span aria-hidden="true">✳</span>
+            <span className="portfolio-hero__spark" aria-hidden="true">✳</span>
           </div>
         </div>
       </div>

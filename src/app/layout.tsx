@@ -3,16 +3,22 @@
  * metadata used by every route in the portfolio.
  */
 import type { Metadata, Viewport } from "next";
-import { Syne } from "next/font/google";
+import { Fira_Sans_Condensed, Urbanist } from "next/font/google";
 import "./globals.css";
 import { portfolio } from "@/data/portfolio";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://codewithsky.site").replace(/\/$/, "");
 
-const syne = Syne({
+const headings = Fira_Sans_Condensed({
   subsets: ["latin"],
-  variable: "--font-syne",
-  weight: "variable",
+  variable: "--font-display",
+  weight: "800",
+  display: "swap",
+});
+
+const body = Urbanist({
+  subsets: ["latin"],
+  variable: "--font-body",
   display: "swap",
 });
 
@@ -83,7 +89,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#151515",
+  themeColor: "#03200c",
   colorScheme: "light",
 };
 
@@ -128,7 +134,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${syne.variable} font-sans antialiased`}
+        className={`${headings.variable} ${body.variable} antialiased`}
       >
         <script
           type="application/ld+json"
