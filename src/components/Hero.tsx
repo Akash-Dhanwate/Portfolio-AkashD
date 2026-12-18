@@ -1,4 +1,5 @@
 import HeroCharacter from "./HeroCharacter";
+import HeroTechProps from "./HeroTechProps";
 import { portfolio } from "@/data/portfolio";
 
 export default function Hero() {
@@ -25,7 +26,10 @@ export default function Hero() {
             </span>
           ))}
         </h1>
-        <HeroCharacter />
+        <div className="hero-tech-stage">
+          <HeroTechProps />
+          <HeroCharacter />
+        </div>
         <p className="hero-summary">{portfolio.tagline}</p>
         <div className="hero-actions">
           <a href="#work" className="portfolio-button">

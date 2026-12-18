@@ -197,6 +197,47 @@
 
 .hero-actions .portfolio-button:first-child:hover { background: var(--yellow); }
 
+.hero-tech-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: min(100%, 43rem);
+}
+
+.hero-tech-props {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-tech-prop {
+  position: absolute;
+  display: block;
+  height: auto;
+  transform: rotate(var(--prop-angle));
+}
+
+.hero-tech-prop--editor {
+  --prop-angle: -13deg;
+  top: 8%;
+  left: 2%;
+  width: clamp(3.3rem, 13vw, 7.25rem);
+}
+
+.hero-tech-prop--chip {
+  --prop-angle: 16deg;
+  top: 27%;
+  right: 1%;
+  width: clamp(3rem, 11vw, 6.5rem);
+}
+
+.hero-tech-prop--circuit {
+  --prop-angle: 8deg;
+  bottom: 8%;
+  left: 10%;
+  width: clamp(2.6rem, 10vw, 5.5rem);
+}
+
 .hero-character-wrap { margin-top: clamp(0.4rem, 1.4vh, 0.9rem); }
 
 .hero-character {
@@ -564,11 +605,14 @@
   }
 
   .hero-character__art { animation: hero-character-float 4.6s ease-in-out infinite alternate; }
+  .hero-tech-prop { animation: hero-tech-float 5.4s ease-in-out infinite alternate; }
+  .hero-tech-prop--chip { animation-delay: -1.7s; }
+  .hero-tech-prop--circuit { animation-delay: -3.2s; }
   .hero-character__head { transition: transform 220ms ease-out; }
   .hero-character[data-expression="happy"] .hero-character__head { transform: translateY(-3px) rotate(-4deg); }
   .hero-character[data-expression="sad"] .hero-character__head { transform: translateY(2px) rotate(5deg); }
 
-  .hero-motion-toggle:checked ~ .portfolio-hero__layout .hero-character__art {
+  .hero-motion-toggle:checked ~ .portfolio-hero__layout :is(.hero-character__art, .hero-tech-prop) {
     animation-play-state: paused;
   }
 
@@ -628,6 +672,10 @@
 
 @keyframes hero-character-float {
   to { transform: translateY(-0.24rem); }
+}
+
+@keyframes hero-tech-float {
+  to { transform: translateY(-0.35rem) rotate(var(--prop-angle)); }
 }
 
 @keyframes work-sweep {
