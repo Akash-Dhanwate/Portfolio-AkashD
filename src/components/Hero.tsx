@@ -21,6 +21,7 @@ export default function Hero() {
                   <span
                     key={index}
                     className="hero-title-letter"
+                    data-letter={letter}
                     style={{
                       "--glyph": Array.from(lines.slice(0, lineIndex).join("")).length + index,
                     } as CSSProperties}

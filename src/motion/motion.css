@@ -9,10 +9,21 @@
   --press: 160ms;
   --strip: 60s;
   --type-cycle: 9s;
+  --type-step: 70ms;
   --message-time: 4s;
 }
 
-.hero-title-letter > span { display: inline-block; }
+/* Reserve each glyph's original width so switching fonts never moves its neighbors. */
+.hero-title-letter { position: relative; }
+.hero-title-letter::before { content: attr(data-letter); visibility: hidden; }
+.hero-title-letter > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  pointer-events: none;
+}
+
 .motion-line-mask { padding-block: 0.13em; margin-block: -0.13em; }
 .link-window { overflow: hidden; line-height: 1.25; }
 .link-window > span { display: block; text-shadow: 0 1.25em currentColor; }
@@ -73,8 +84,9 @@
     animation: introduction var(--entry) var(--motion-out) backwards;
   }
   .hero-texture { animation: dot-drift 9s linear infinite; }
-  .hero-title-line > span {
+  .hero-title-letter > span {
     animation: type-cycle var(--type-cycle) steps(1, end) infinite;
+    animation-delay: calc(var(--glyph) * var(--type-step));
   }
   .hero-readout__message {
     animation: readout calc(4 * var(--message-time)) var(--motion-out) infinite;
@@ -135,10 +147,10 @@
   .hero-character[data-expression="happy"] .hero-character__head { transform: translateY(-3px) rotate(-4deg); }
   .hero-character[data-expression="sad"] .hero-character__head { transform: translateY(2px) rotate(5deg); }
 
-  .portfolio-hero[data-offscreen] :is(.hero-texture, .hero-character__art, .hero-tech-prop, .hero-title-line > span, .hero-readout__message),
+  .portfolio-hero[data-offscreen] :is(.hero-texture, .hero-character__art, .hero-tech-prop, .hero-title-letter > span, .hero-readout__message),
   .hero-motion-toggle:checked ~ .hero-texture,
   .hero-motion-toggle:checked ~ .hero-readout .hero-readout__message,
-  .hero-motion-toggle:checked ~ .portfolio-hero__layout :is(.hero-character__art, .hero-tech-prop, .hero-title-line > span) {
+  .hero-motion-toggle:checked ~ .portfolio-hero__layout :is(.hero-character__art, .hero-tech-prop, .hero-title-letter > span) {
     animation-play-state: paused;
   }
 
@@ -175,18 +187,17 @@
   .portfolio-hero__title:hover .hero-title-line {
     overflow: visible;
   }
-  .portfolio-hero__title:hover .hero-title-line > span {
+  .portfolio-hero__title:hover .hero-title-letter > span {
     animation-play-state: paused;
   }
-  .hero-motion-toggle:not(:checked) ~ .portfolio-hero__layout .portfolio-hero__title:hover .hero-title-letter > span {
-    animation: hero-name-pop 470ms calc(var(--glyph) * 34ms) var(--motion-out);
+  .hero-title-letter > span {
+    transition: scale 200ms var(--motion-out), rotate 200ms var(--motion-out), color 140ms;
   }
-  .hero-title-letter { transition: scale 200ms var(--motion-out), color 140ms; }
-  .hero-motion-toggle:not(:checked) ~ .portfolio-hero__layout .hero-title-letter:hover {
-    position: relative;
-    z-index: 1;
+  .hero-title-letter:hover { z-index: 1; }
+  .hero-motion-toggle:not(:checked) ~ .portfolio-hero__layout .hero-title-letter:hover > span {
     color: var(--accent);
     scale: 1.15;
+    rotate: -7deg;
   }
 
   .work-card:hover { transform: translate(-0.2rem, -0.2rem); }
@@ -228,11 +239,6 @@
     letter-spacing: 0.01em;
     transform: scale(0.638, 0.895);
   }
-}
-
-@keyframes hero-name-pop {
-  40% { color: var(--accent); transform: translateY(-0.09em) scale(1.13) rotate(-4deg); }
-  72% { color: var(--lavender); transform: translateY(0.02em) scale(0.96); }
 }
 
 @keyframes readout {
