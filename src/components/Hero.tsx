@@ -9,6 +9,8 @@ export default function Hero() {
     <section id="home" tabIndex={-1} aria-labelledby="hero-heading" className="portfolio-hero">
       <input id="pause-hero" type="checkbox" className="hero-motion-toggle sr-only" />
 
+      <div className="hero-texture" aria-hidden="true" />
+
       <div className="portfolio-shell portfolio-hero__layout">
         <p className="portfolio-kicker hero-role">{portfolio.role}</p>
         <h1 id="hero-heading" aria-label={portfolio.name} className="portfolio-hero__title">
@@ -21,8 +23,6 @@ export default function Hero() {
                     className="hero-title-letter"
                     style={{
                       "--glyph": Array.from(lines.slice(0, lineIndex).join("")).length + index,
-                      "--letter": index,
-                      "--line": lineIndex,
                     } as CSSProperties}
                   >
                     <span>{letter}</span>
@@ -47,9 +47,24 @@ export default function Hero() {
         </div>
       </div>
 
-      <label htmlFor="pause-hero" className="hero-motion-label">
-        Pause hero motion
-      </label>
+      <div className="hero-readout">
+        <p className="hero-readout__lines">
+          <span className="sr-only">{portfolio.techLines.join(" ")}</span>
+          {portfolio.techLines.map((line, index) => (
+            <span
+              key={line}
+              aria-hidden="true"
+              className="hero-readout__message"
+              style={{ "--index": index } as CSSProperties}
+            >
+              {line}
+            </span>
+          ))}
+        </p>
+        <label htmlFor="pause-hero" className="hero-motion-label">
+          <span className="sr-only">Pause hero motion</span>
+        </label>
+      </div>
     </section>
   );
 }

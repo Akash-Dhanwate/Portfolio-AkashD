@@ -5,6 +5,9 @@
 import type { Metadata, Viewport } from "next";
 import { Fira_Sans_Condensed, Urbanist } from "next/font/google";
 import "lenis/dist/lenis.css";
+import "@fontsource/alfa-slab-one/latin-400.css";
+import "@fontsource/bungee/latin-400.css";
+import "@fontsource/doto/latin-900.css";
 import "./globals.css";
 import "@/motion/motion.css";
 import { portfolio } from "@/data/portfolio";
@@ -44,14 +47,14 @@ export const metadata: Metadata = {
   formatDetection: { email: false, address: false, telephone: false },
   icons: {
     icon: [
-      { url: "/icon.svg?v=2", type: "image/svg+xml", sizes: "any" },
+      { url: "/icon.svg?v=3", type: "image/svg+xml", sizes: "any" },
     ],
-    shortcut: "/icon.svg?v=2",
-    apple: "/icon.svg?v=2",
+    shortcut: "/icon.svg?v=3",
+    apple: "/icon.svg?v=3",
     other: {
       rel: "icon",
       type: "image/svg+xml",
-      url: "/icon.svg?v=2",
+      url: "/icon.svg?v=3",
     },
   },
   openGraph: {
@@ -91,7 +94,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#03200c",
+  themeColor: "#0e0e1b",
   colorScheme: "light",
 };
 

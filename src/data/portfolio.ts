@@ -10,6 +10,12 @@ export const portfolio = {
   email: "akash@example.com",
   phone: "",
   tagline: "I build developer tools and experiment with applied AI.",
+  techLines: [
+    "How do machines learn?",
+    "What can the data tell me?",
+    "Can I automate this task?",
+    "How fast can this code run?",
+  ],
   description:
     "I’m an Artificial Intelligence & Data Science student building software, exploring AI, and turning ideas into real products.",
   bio: [
