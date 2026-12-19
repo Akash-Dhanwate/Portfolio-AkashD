@@ -1,25 +1,31 @@
+import type { CSSProperties } from "react";
 import HeroCharacter from "./HeroCharacter";
 import HeroTechProps from "./HeroTechProps";
 import { portfolio } from "@/data/portfolio";
 
 export default function Hero() {
+  const lines = portfolio.displayName.split("\n");
   return (
-    <section id="home" aria-labelledby="hero-heading" className="portfolio-hero">
+    <section id="home" tabIndex={-1} aria-labelledby="hero-heading" className="portfolio-hero">
       <input id="pause-hero" type="checkbox" className="hero-motion-toggle sr-only" />
 
       <div className="portfolio-shell portfolio-hero__layout">
         <p className="portfolio-kicker hero-role">{portfolio.role}</p>
         <h1 id="hero-heading" aria-label={portfolio.name} className="portfolio-hero__title">
-          {portfolio.displayName.split("\n").map((line, lineIndex) => (
+          {lines.map((line, lineIndex) => (
             <span key={line} className="hero-title-line" aria-hidden="true">
               <span>
                 {Array.from(line).map((letter, index) => (
                   <span
                     key={index}
                     className="hero-title-letter"
-                    style={{ animationDelay: `${(index + lineIndex * 3) * 32}ms` }}
+                    style={{
+                      "--glyph": Array.from(lines.slice(0, lineIndex).join("")).length + index,
+                      "--letter": index,
+                      "--line": lineIndex,
+                    } as CSSProperties}
                   >
-                    {letter}
+                    <span>{letter}</span>
                   </span>
                 ))}
               </span>

@@ -1,0 +1,223 @@
+/* Standalone CSS interactions and the first paint do not depend on hydration. */
+:root {
+  --motion-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --motion-in-out: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  --entry: 600ms;
+  --glyph-step: 15ms;
+  --roll: 300ms;
+  --menu: 400ms;
+  --press: 160ms;
+  --strip: 60s;
+}
+
+.hero-title-letter > span { display: inline-block; }
+.motion-line-mask { padding-block: 0.13em; margin-block: -0.13em; }
+.link-window { overflow: hidden; line-height: 1.25; }
+.link-window > span { display: block; text-shadow: 0 1.25em currentColor; }
+.menu-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+  font-weight: 800;
+}
+.menu-toggle span { display: grid; gap: 6px; }
+.menu-toggle span::before, .menu-toggle span::after {
+  content: "";
+  width: 1.4rem;
+  height: 2px;
+  background: var(--lime);
+}
+.menu-toggle[aria-expanded="true"] span::before { transform: translateY(4px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] span::after { transform: translateY(-4px) rotate(-45deg); }
+
+.portfolio-nav[data-compact] .portfolio-nav__links {
+  position: absolute;
+  inset: 100% 0 auto;
+  max-height: calc(100svh - var(--nav-height));
+  overflow-y: auto;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0.6rem var(--edge) 1rem;
+  gap: 0;
+  color: var(--ink);
+  background: var(--lime);
+  border-bottom: 3px solid var(--ink);
+  clip-path: inset(0 0 100%);
+  visibility: hidden;
+  pointer-events: none;
+}
+.portfolio-nav[data-open] .portfolio-nav__links {
+  clip-path: inset(0);
+  visibility: visible;
+  pointer-events: auto;
+}
+.portfolio-nav[data-compact] .portfolio-nav__links a {
+  justify-items: start;
+  padding-block: 0.55rem;
+  font: 800 clamp(1.75rem, 8vw, 2.75rem)/1 var(--font-display), sans-serif;
+  border-bottom: 1px solid var(--ink);
+}
+.portfolio-nav[data-compact] .portfolio-nav__links a:is(:hover, :focus-visible) { color: var(--red); }
+.hero-motion-label:hover { color: var(--lime); }
+.skills-ticker label:hover, .work-card__body h3 a:is(:hover, :focus-visible) { text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lenis) { scroll-behavior: smooth; }
+
+  .portfolio-nav__mark, .hero-role, .hero-summary, .hero-actions a {
+    animation: introduction var(--entry) var(--motion-out) backwards;
+  }
+  .hero-title-letter {
+    animation: hero-lettering var(--entry) var(--motion-out) backwards;
+    animation-delay: calc(100ms + (var(--glyph)) * var(--glyph-step));
+  }
+  .hero-tech-stage { animation: assemble var(--entry) 200ms var(--motion-out) backwards; }
+  .hero-summary { animation-delay: 275ms; }
+  .hero-actions a { animation-delay: 350ms; }
+  .hero-actions a + a { animation-delay: 425ms; }
+
+  .portfolio-nav[data-compact] .portfolio-nav__links {
+    transition: clip-path var(--menu) var(--motion-in-out), visibility 0s var(--menu);
+  }
+  .portfolio-nav[data-open] .portfolio-nav__links { transition-delay: 0s; }
+  .menu-toggle span::before, .menu-toggle span::after, .link-window > span {
+    transition: transform var(--roll) var(--motion-in-out);
+  }
+  .portfolio-nav__links a:is(:hover, :focus-visible) .link-window > span {
+    transform: translateY(-100%);
+  }
+
+  .portfolio-button, .menu-toggle, .portfolio-nav__mark, .work-card__details summary,
+  .hero-motion-label, .skills-ticker label {
+    transition: scale var(--press) var(--motion-out), background-color var(--press), color var(--press);
+  }
+  :is(.portfolio-button, .menu-toggle, .portfolio-nav__mark, summary, .hero-motion-label, .skills-ticker label):active {
+    scale: 0.96;
+  }
+  .portfolio-button:is(:hover, :focus-visible) > span, .work-card h3 a:is(:hover, :focus-visible) span {
+    display: inline-block;
+    animation: arrow-flight 250ms var(--motion-in-out);
+  }
+  .hero-actions a:first-child > span { --direction: 1; }
+
+  /* A greeting sends a pulse through the student's three existing SVGs. */
+  .hero-tech-stage:has(.hero-character:is(:hover, :focus-visible)) .editor-code,
+  .hero-tech-stage:has(.hero-character:is(:hover, :focus-visible)) .circuit-path {
+    stroke-dasharray: 1;
+    animation: trace 550ms var(--motion-out) backwards;
+  }
+  .hero-tech-stage:has(.hero-character:is(:hover, :focus-visible)) .circuit-path { animation-delay: 100ms; }
+  .hero-tech-stage:has(.hero-character:is(:hover, :focus-visible)) .chip-bolt {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: voltage 500ms 275ms var(--motion-out);
+  }
+
+  .hero-character__art { animation: hero-character-float 2s ease-in-out infinite alternate; }
+  .hero-tech-prop { animation: hero-tech-float 2.4s ease-in-out infinite alternate; }
+  .hero-tech-prop--chip { animation-delay: -1.7s; }
+  .hero-tech-prop--circuit { animation-delay: -3.2s; }
+  .hero-character__head { transition: transform 220ms ease-out; }
+  .hero-character[data-expression="happy"] .hero-character__head { transform: translateY(-3px) rotate(-4deg); }
+  .hero-character[data-expression="sad"] .hero-character__head { transform: translateY(2px) rotate(5deg); }
+
+  .portfolio-hero[data-offscreen] :is(.hero-character__art, .hero-tech-prop),
+  .hero-motion-toggle:checked ~ .portfolio-hero__layout :is(.hero-character__art, .hero-tech-prop) {
+    animation-play-state: paused;
+  }
+
+  .hero-motion-toggle:checked ~ .portfolio-hero__layout .hero-character__head {
+    transform: none;
+    transition: none;
+  }
+
+  .portfolio-hero .hero-motion-toggle:checked ~ .portfolio-hero__layout .hero-tech-stage :is(.editor-code, .chip-bolt, .circuit-path) {
+    animation: none;
+  }
+  .hero-motion-toggle:checked ~ .portfolio-hero__layout .hero-tech-props { transform: none !important; }
+
+  .work-card { transition: transform 180ms ease-out; }
+  .work-card:focus-within { transform: translate(-0.2rem, -0.2rem); }
+
+  .work-card:focus-within .work-card__banner::after {
+    animation: work-sweep 540ms ease-out;
+  }
+
+  .work-card__details[open] .work-card__stack {
+    animation: stack-open 180ms ease-out;
+  }
+
+  .skills-ticker__track { animation: skills-travel var(--strip) linear infinite; }
+
+  .skills-ticker[data-offscreen] .skills-ticker__track,
+  .skills-ticker__pause:checked ~ .skills-ticker__window .skills-ticker__track {
+    animation-play-state: paused;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-motion-toggle:not(:checked) ~ .portfolio-hero__layout .portfolio-hero__title:hover .hero-title-letter > span {
+    animation-delay: calc((var(--letter) + var(--line) * 3) * 32ms);
+    animation-name: hero-name-ripple;
+    animation-duration: 480ms;
+    animation-timing-function: cubic-bezier(0.2, 0.65, 0.3, 1);
+  }
+
+  .work-card:hover { transform: translate(-0.2rem, -0.2rem); }
+  .work-card:hover .work-card__banner::after { animation: work-sweep 540ms ease-out; }
+  .skills-ticker__window:hover .skills-ticker__track { animation-play-state: paused; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-ticker, .hero-motion-toggle, .hero-motion-label { display: none; }
+}
+
+@keyframes hero-lettering {
+  from { transform: translateY(85%); opacity: 0.35; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes hero-name-ripple {
+  40% { color: var(--lime); transform: translateY(-0.1em) rotate(-3deg); }
+  68% { color: var(--yellow); transform: translateY(0) rotate(2deg); }
+}
+
+@keyframes introduction {
+  from { opacity: 0.32; transform: translateY(1rem); }
+}
+
+@keyframes assemble {
+  from { opacity: 0.35; transform: translateY(1rem) scale(0.92); }
+}
+
+@keyframes trace { from { stroke-dashoffset: 1; } }
+@keyframes voltage {
+  45% { transform: scale(1.35) rotate(12deg); fill: var(--yellow); }
+}
+@keyframes arrow-flight {
+  45% { opacity: 0; transform: translate(45%, calc(var(--direction, -1) * 45%)); }
+  46% { opacity: 0; transform: translate(-45%, calc(var(--direction, -1) * -45%)); }
+}
+
+@keyframes hero-character-float {
+  to { transform: translateY(-0.24rem); }
+}
+
+@keyframes hero-tech-float {
+  to { transform: translateY(-0.35rem) rotate(var(--prop-angle)); }
+}
+
+@keyframes work-sweep {
+  to { transform: translateX(100%); }
+}
+
+@keyframes stack-open {
+  from { opacity: 0.65; transform: translateY(0.2rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes skills-travel {
+  to { transform: translateX(-50%); }
+}

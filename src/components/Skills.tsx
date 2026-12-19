@@ -4,7 +4,7 @@ const skills = Array.from(new Set(skillGroups.flatMap((group) => group.skills)))
 
 export default function Skills() {
   return (
-    <section id="skills" aria-labelledby="skills-heading" className="portfolio-section portfolio-skills">
+    <section id="skills" tabIndex={-1} aria-labelledby="skills-heading" className="portfolio-section portfolio-skills">
       <div className="portfolio-shell">
         <h2 id="skills-heading" className="portfolio-section-title">Technology skills.</h2>
         <div className="skills-grid">

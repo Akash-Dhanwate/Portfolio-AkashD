@@ -4,7 +4,7 @@ export default function Footer() {
   const profiles = socialLinks.filter((profile) => profile.href.startsWith("https://"));
 
   return (
-    <footer id="contact" aria-labelledby="contact-heading" className="portfolio-section portfolio-contact">
+    <footer id="contact" tabIndex={-1} aria-labelledby="contact-heading" className="portfolio-section portfolio-contact">
       <div className="portfolio-shell grid gap-8 md:grid-cols-[0.9fr_1.1fr] md:items-center md:gap-16">
         <div>
           <p className="portfolio-kicker">Contact</p>

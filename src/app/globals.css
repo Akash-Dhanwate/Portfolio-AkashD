@@ -325,7 +325,7 @@
   font-size: clamp(2rem, 6.3vw, 6.2rem);
   font-weight: 800;
   line-height: 0.98;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
 
@@ -593,100 +593,4 @@
 
 @media (min-width: 65rem) {
   .skills-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-title-line > span { animation: hero-lettering 650ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .hero-title-line:last-child > span { animation-delay: 110ms; }
-  html { scroll-behavior: smooth; }
-
-  .portfolio-section:target > .portfolio-shell {
-    animation: section-arrival 560ms 100ms ease-out both;
-  }
-
-  .hero-character__art { animation: hero-character-float 4.6s ease-in-out infinite alternate; }
-  .hero-tech-prop { animation: hero-tech-float 5.4s ease-in-out infinite alternate; }
-  .hero-tech-prop--chip { animation-delay: -1.7s; }
-  .hero-tech-prop--circuit { animation-delay: -3.2s; }
-  .hero-character__head { transition: transform 220ms ease-out; }
-  .hero-character[data-expression="happy"] .hero-character__head { transform: translateY(-3px) rotate(-4deg); }
-  .hero-character[data-expression="sad"] .hero-character__head { transform: translateY(2px) rotate(5deg); }
-
-  .hero-motion-toggle:checked ~ .portfolio-hero__layout :is(.hero-character__art, .hero-tech-prop) {
-    animation-play-state: paused;
-  }
-
-  .hero-motion-toggle:checked ~ .portfolio-hero__layout .hero-character__head {
-    transform: none;
-    transition: none;
-  }
-
-  .work-card { transition: transform 180ms ease-out; }
-  .work-card:focus-within { transform: translate(-0.2rem, -0.2rem); }
-
-  .work-card:focus-within .work-card__banner::after {
-    animation: work-sweep 540ms ease-out;
-  }
-
-  .work-card__details[open] .work-card__stack {
-    animation: stack-open 180ms ease-out;
-  }
-
-  .skills-ticker__track { animation: skills-travel 52s linear infinite; }
-
-  .skills-ticker__pause:checked ~ .skills-ticker__window .skills-ticker__track {
-    animation-play-state: paused;
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .hero-motion-toggle:not(:checked) ~ .portfolio-hero__layout .portfolio-hero__title:hover .hero-title-letter {
-    animation-name: hero-name-ripple;
-    animation-duration: 480ms;
-    animation-timing-function: cubic-bezier(0.2, 0.65, 0.3, 1);
-  }
-
-  .work-card:hover { transform: translate(-0.2rem, -0.2rem); }
-  .work-card:hover .work-card__banner::after { animation: work-sweep 540ms ease-out; }
-  .skills-ticker__window:hover .skills-ticker__track { animation-play-state: paused; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skills-ticker, .hero-motion-toggle, .hero-motion-label { display: none; }
-}
-
-@keyframes hero-lettering {
-  from { transform: translateY(64%); opacity: 0.35; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
-@keyframes hero-name-ripple {
-  40% { color: var(--lime); transform: translateY(-0.1em) rotate(-3deg); }
-  68% { color: var(--yellow); transform: translateY(0) rotate(2deg); }
-}
-
-@keyframes section-arrival {
-  from { opacity: 0.78; transform: translateY(0.55rem); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes hero-character-float {
-  to { transform: translateY(-0.24rem); }
-}
-
-@keyframes hero-tech-float {
-  to { transform: translateY(-0.35rem) rotate(var(--prop-angle)); }
-}
-
-@keyframes work-sweep {
-  to { transform: translateX(100%); }
-}
-
-@keyframes stack-open {
-  from { opacity: 0.65; transform: translateY(0.2rem); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes skills-travel {
-  to { transform: translateX(-50%); }
 }

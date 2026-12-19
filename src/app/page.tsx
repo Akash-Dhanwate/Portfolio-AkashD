@@ -2,6 +2,7 @@
  * The single-page portfolio composition, including the cinematic opening,
  * biography, selected work, and contact section.
  */
+import MotionController from "@/motion/MotionController";
 import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
 import Projects from "@/components/Projects";
@@ -38,6 +39,7 @@ export default function Home() {
         <Skills />
       </main>
       <Footer />
+      <MotionController />
     </>
   );
 }

@@ -4,7 +4,9 @@
  */
 import type { Metadata, Viewport } from "next";
 import { Fira_Sans_Condensed, Urbanist } from "next/font/google";
+import "lenis/dist/lenis.css";
 import "./globals.css";
+import "@/motion/motion.css";
 import { portfolio } from "@/data/portfolio";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://codewithsky.site").replace(/\/$/, "");

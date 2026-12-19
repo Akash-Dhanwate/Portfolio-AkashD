@@ -5,7 +5,7 @@ const github = socialLinks.find((profile) => profile.label === "GitHub");
 
 export default function Projects() {
   return (
-    <section id="work" aria-labelledby="work-heading" className="portfolio-section portfolio-work">
+    <section id="work" tabIndex={-1} aria-labelledby="work-heading" className="portfolio-section portfolio-work">
       <div className="portfolio-shell">
         <div className="work-heading">
           <div>
